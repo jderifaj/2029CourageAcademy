@@ -45,11 +45,18 @@ export default function (eleventyConfig) {
     return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(s || "");
   });
 
+  // Mobile name size: widest name ("First Last") in ems, estimated at ~0.64em per character
+  // (Inter Black italic, uppercase). Used so every name fits on one line on phones.
+  eleventyConfig.addFilter("nameEms", (players) =>
+    Math.max(...list(players).map((p) => `${p.firstName} ${p.lastName}`.length)) * 0.64
+  );
+
   eleventyConfig.addFilter("telHref", (s) => "tel:" + String(s || "").replace(/[^\d+]/g, ""));
 
   // Font sizes scale down for long text so it fits its box.
   eleventyConfig.addFilter("positionSize", (s = "") =>
-    s.length <= 16 ? "text-3xl" : s.length <= 22 ? "text-2xl" : "text-xl"
+    // One step smaller on narrow phones so the box never overflows next to the jersey number.
+    s.length <= 16 ? "text-2xl sm:text-3xl" : s.length <= 22 ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"
   );
   eleventyConfig.addFilter("majorSize", (s = "") => (s.length <= 17 ? "text-xs" : "text-[8px]"));
   eleventyConfig.addFilter("isNA", (s) => /^n\/?a$/i.test(String(s || "").trim()));

@@ -213,11 +213,11 @@ section[id^="player-"] {
         display: block;
     }
 
-    .text-7xl {
-        font-size: clamp(2rem, 11vw, 3.5rem) !important;
+    /* Sized so the roster's longest name fits on one line: (screen width - side padding) / name width in ems. */
+    .player-name {
+        font-size: min(3.5rem, calc((100vw - 2.5rem) / var(--name-ems, 10))) !important;
         line-height: 0.95 !important;
-        overflow-wrap: anywhere;
-        word-break: normal;
+        padding-right: 0.08em; /* room for the italic overhang */
     }
 
     .nav-container {
