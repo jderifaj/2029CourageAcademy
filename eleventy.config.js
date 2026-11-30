@@ -29,6 +29,16 @@ export default function (eleventyConfig) {
     return [...groups].sort(([a], [b]) => a - b).map(([year, players]) => ({ year, players }));
   });
 
+  // Social links accept a full URL or just a handle ("@name" or "name").
+  const socialBase = { instagram: "https://www.instagram.com/", x: "https://x.com/" };
+  eleventyConfig.addFilter("socialUrl", (value, network) => {
+    const v = String(value || "").trim();
+    if (!v) return "";
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^(www\.)?(instagram\.com|x\.com|twitter\.com)\//i.test(v)) return "https://" + v;
+    return socialBase[network] + v.replace(/^@/, "").replace(/\/+$/, "");
+  });
+
   eleventyConfig.addFilter("telHref", (s) => "tel:" + String(s || "").replace(/[^\d+]/g, ""));
 
   // Font sizes scale down for long text so it fits its box.

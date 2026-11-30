@@ -84,6 +84,8 @@ collections:
       - { name: parents, label: Parents, widget: string, required: false, hint: "e.g. Liz Agro, James Agro" }
       - { name: parentPhone, label: Parent Phone, widget: string, required: false, hint: "e.g. Pam (919) 555-1234, Robbie (919) 555-5678" }
       - { name: highlightUrl, label: Highlight Film Link, widget: string, required: false, hint: "YouTube, Google Drive, Instagram, etc. Leave blank to show Highlight Film Coming Soon." }
+      - { name: instagram, label: Instagram, widget: string, required: false, hint: "Handle (e.g. @audrey) or full profile link. Leave blank to hide the Instagram button." }
+      - { name: x, label: X / Twitter, widget: string, required: false, hint: "Handle (e.g. @audrey) or full profile link. Leave blank to hide the X button." }
       - { name: committed, label: Committed, widget: boolean, default: false, hint: Shows a COMMITTED badge on the photo and the printable sheet. }
       - { name: committedTo, label: Committed To, widget: string, required: false, hint: "School name, e.g. UNC. Shows \"Committed to UNC\" under the class year." }
 
