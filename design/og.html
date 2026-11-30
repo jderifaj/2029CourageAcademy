@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Source for assets/images/og-audrey-derifaj.jpg. Edit, then run: sh design/render.sh -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,500;0,700;0,800;0,900;1,900&display=block">
+<style>
+  :root { --navy:#002D56; --navy-2:#001B36; --sky:#00A3E0; --red:#E31837; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: Inter, system-ui, sans-serif; color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, #003F75 0%, var(--navy) 45%, var(--navy-2) 100%);
+    position: relative;
+  }
+  .photo {
+    position: absolute; left: 0; top: 0; width: 470px; height: 630px;
+    background: #eef1f4 url(../assets/images/audrey-derifaj.jpg) 50% 8% / cover no-repeat;
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+  }
+  .edge { position: absolute; left: 0; top: 0; }
+  .num {
+    position: absolute; right: -30px; bottom: -120px;
+    font: italic 900 520px/1 Inter; letter-spacing: -0.06em;
+    color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.09);
+  }
+  .content { position: absolute; left: 520px; right: 60px; top: 58px; bottom: 52px; display: flex; flex-direction: column; }
+  .club { display: flex; align-items: center; gap: 18px; }
+  .club img { width: 72px; height: 72px; }
+  .club p { font-weight: 800; font-size: 21px; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); line-height: 1.35; }
+  .club p span { color: rgba(255,255,255,.75); }
+  h1 { margin-top: 34px; font: italic 900 108px/.9 Inter; letter-spacing: -0.045em; text-transform: uppercase; }
+  h1 .last { color: var(--sky); display: block; }
+  .pos { margin-top: 28px; display: flex; align-items: center; gap: 18px; }
+  .pos .jersey { background: var(--red); font: italic 900 34px/1 Inter; padding: 10px 16px 10px 12px; border-radius: 8px; }
+  .pos p { font-weight: 800; font-size: 29px; letter-spacing: -0.01em; }
+  .facts { margin-top: auto; display: flex; gap: 0; border-top: 2px solid rgba(255,255,255,.14); padding-top: 22px; }
+  .facts div { padding-right: 30px; margin-right: 30px; border-right: 2px solid rgba(255,255,255,.14); }
+  .facts div:last-child { border: 0; margin: 0; padding: 0; }
+  .facts b { display: block; font-size: 14px; font-weight: 800; letter-spacing: .22em; color: var(--sky); text-transform: uppercase; }
+  .facts span { display: block; margin-top: 6px; font-size: 26px; font-weight: 800; }
+</style>
+</head>
+<body>
+  <div class="num">60</div>
+  <div class="photo"></div>
+  <!-- photo edge runs from x=470 (top) to x=394.8 (bottom) -->
+  <svg class="edge" width="1200" height="630">
+    <polygon points="470,0 484,0 408.8,630 394.8,630" fill="#E31837"/>
+    <polygon points="492,0 497,0 421.8,630 416.8,630" fill="#00A3E0"/>
+  </svg>
+  <div class="content">
+    <div class="club">
+      <img src="../assets/images/courage-192.png" alt="">
+      <p>U16 NC Courage Academy<br><span>ECNL GU16</span></p>
+    </div>
+    <h1>Audrey <span class="last">Derifaj</span></h1>
+    <div class="pos">
+      <div class="jersey">#60</div>
+      <p>Fullback / Wingback / Winger</p>
+    </div>
+    <div class="facts">
+      <div><b>Class</b><span>2029</span></div>
+      <div><b>School</b><span>Cary High</span></div>
+      <div><b>GPA</b><span>4.4</span></div>
+      <div><b>Foot</b><span>Both</span></div>
+    </div>
+  </div>
+</body>
+</html>

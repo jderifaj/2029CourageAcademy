@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#002D56"/>
-  <rect x="10" y="50" width="44" height="5" rx="2.5" fill="#E31837"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#fff" letter-spacing="-1">60</text>
-  <rect x="10" y="9" width="44" height="3" rx="1.5" fill="#00A3E0"/>
+  <defs>
+    <clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="64" height="64" fill="#002D56"/>
+    <!-- kit sash -->
+    <path d="M38 64 L64 38 V48 L48 64 Z" fill="#00A3E0"/>
+    <path d="M50 64 L64 50 V64 Z" fill="#E31837"/>
+  </g>
+  <!-- "60" drawn as strokes so it never depends on installed fonts -->
+  <g transform="translate(0 29) skewX(-10) translate(0 -29)" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="11.5" y="28" width="14" height="15" rx="7"/>
+    <path d="M11.5 35.5 V23 Q11.5 15 19.5 15 H24.5"/>
+    <rect x="33" y="15" width="14" height="28" rx="7"/>
+  </g>
 </svg>
