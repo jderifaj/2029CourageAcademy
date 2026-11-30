@@ -167,7 +167,44 @@ section[id^="player-"] {
     height: 24px;
 }
 
+/* Coach card + Player Sheet button inside the mobile Player Menu (header shows them on desktop). */
+.menu-extras { display: none; }
+
 @media (max-width: 1025px) {
+    .menu-extras {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .menu-coach {
+        padding: 12px 14px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #475569;
+    }
+
+    .menu-coach a { color: var(--courage-navy); text-decoration: none; }
+
+    .menu-sheet-btn {
+        display: block;
+        padding: 12px;
+        text-align: center;
+        background: var(--courage-navy);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        border-radius: 9999px;
+        text-decoration: none;
+    }
+
     .master-roster-nav {
         display: none;
     }
