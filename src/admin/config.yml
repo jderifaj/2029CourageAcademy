@@ -80,9 +80,8 @@ collections:
         required: false
         field: { name: honor, label: Honor, widget: string }
       - { name: email, label: Email, widget: string, required: false }
-      - { name: phone, label: Player Phone, widget: string, required: false }
-      - { name: parents, label: Parents, widget: string, required: false, hint: "e.g. Liz Agro, James Agro" }
-      - { name: parentPhone, label: Parent Phone, widget: string, required: false, hint: "e.g. Pam (919) 555-1234, Robbie (919) 555-5678" }
+      - { name: phone, label: Player Phone, widget: string, required: false, hint: "e.g. 919-555-1234. Leave blank to show TBD." }
+      - { name: parents, label: Parents, widget: string, required: false, hint: "Names, optionally with phone numbers, e.g. Liz Agro (919) 555-1234, James Agro" }
       - { name: highlightUrl, label: Highlight Film Link, widget: string, required: false, hint: "YouTube, Google Drive, Instagram, etc. Leave blank to show Highlight Film Coming Soon." }
       - { name: instagram, label: Instagram, widget: string, required: false, hint: "Handle (e.g. @audrey) or full profile link. Leave blank to hide the Instagram button." }
       - { name: x, label: X / Twitter, widget: string, required: false, hint: "Handle (e.g. @audrey) or full profile link. Leave blank to hide the X button." }

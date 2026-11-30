@@ -39,6 +39,12 @@ export default function (eleventyConfig) {
     return socialBase[network] + v.replace(/^@/, "").replace(/\/+$/, "");
   });
 
+  // 10-digit US numbers display as (919) 555-1234; anything else is shown as typed.
+  eleventyConfig.addFilter("phoneFormat", (s) => {
+    const d = String(s || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(s || "");
+  });
+
   eleventyConfig.addFilter("telHref", (s) => "tel:" + String(s || "").replace(/[^\d+]/g, ""));
 
   // Font sizes scale down for long text so it fits its box.

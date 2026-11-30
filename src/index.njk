@@ -129,9 +129,8 @@ permalink: /index.html
               </div>
               <div class="mt-6 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-600 space-y-2">
                 <p><span class="font-bold text-slate-900">Email:</span> {% if p.email %}{{ p.email }}{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
-                {%- if p.phone %}<p><span class="font-bold text-slate-900">Player Phone:</span> {{ p.phone }}</p>{% endif %}
+                <p><span class="font-bold text-slate-900">Phone:</span> {% if p.phone %}<a href="{{ p.phone | telHref }}" class="whitespace-nowrap hover:text-courage-red">{{ p.phone | phoneFormat }}</a>{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
                 {%- if p.parents %}<p><span class="font-bold text-slate-900">Parents:</span> {{ p.parents }}</p>{% endif %}
-                {%- if p.parentPhone %}<p><span class="font-bold text-slate-900">Phone:</span> {{ p.parentPhone }}</p>{% endif %}
               </div>
             </div>
           </div>
