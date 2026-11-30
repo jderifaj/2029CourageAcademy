@@ -1,22 +1,29 @@
 {
   "firstName": "Cecilia",
   "lastName": "Ferm",
-  "position": "Winger / Wingback",
+  "position": "Winger / Outside Back",
   "jersey": 56,
   "photo": "/assets/images/00053.JPG",
-  "highSchool": "",
+  "highSchool": "Crossroads Flex HS",
   "classYear": 2029,
-  "gpa": "",
-  "height": "",
+  "gpa": "4.0",
+  "height": "5' 5\"",
   "testLabel": "ACT/SAT",
   "testScore": "",
   "major": "",
-  "foot": "",
-  "honors": [],
-  "email": "",
-  "phone": "",
+  "foot": "Left",
+  "honors": [
+    "2021–Present NC Courage Academy",
+    "2024, 2025 ECNL Champions League Qualifier",
+    "2023 National Futsal Champion",
+    "2023 World Futsal Championship Finalist",
+    "2024 National Junior Honor Society"
+  ],
+  "email": "ceciliaferm5@gmail.com",
+  "phone": "910-489-3001",
   "parents": "Bo Ferm, Debbi Ferm",
   "highlightUrl": "",
   "committed": false,
-  "committedTo": ""
+  "committedTo": "",
+  "instagram": "ceciliaferm_soccer"
 }
