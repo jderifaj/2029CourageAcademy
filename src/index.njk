@@ -102,7 +102,7 @@ permalink: /index.html
           <header class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:pt-4 lg:mb-10">
             <h2 class="text-sm font-black uppercase tracking-[0.4em] text-courage-red mb-2">{{ p.highSchool or "High School TBD" }}</h2>
             <h1 class="player-name text-7xl font-black text-courage-navy italic tracking-tighter uppercase leading-[0.9]">{{ p.firstName }} <span class="text-courage-blue">{{ p.lastName }}</span></h1>
-            <p class="mt-4 text-xl font-bold text-slate-500 uppercase">Class of {{ p.classYear }}</p>
+            <p class="mt-4 text-xl font-bold text-slate-500 uppercase">Class of {{ p.classYear }}{% if p.guest %} <span class="text-courage-red">&middot; Guest Player</span>{% endif %}</p>
             {%- if p.committedTo %}
             <p class="mt-2 text-sm font-black uppercase tracking-widest text-courage-navy">Committed to {{ p.committedTo }}</p>
             {%- endif %}

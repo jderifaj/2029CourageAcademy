@@ -166,6 +166,16 @@ permalink: /player-sheets.html
         overflow-wrap: break-word;
       }
 
+      .guest-tag {
+        font-size: 9px;
+        font-style: normal;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--courage-red);
+        vertical-align: middle;
+      }
+
       @media print {
         body { background: #fff; }
         .no-print { display: none; }
@@ -199,9 +209,13 @@ permalink: /player-sheets.html
       <div class="roster-grid">
         {%- for p in players | byJersey %}
         <div class="player-card{% if p.committed %} committed{% endif %}">
+          {%- if p.photo %}
           <img class="player-photo" src="{{ p.photo }}" alt="{{ p.firstName }} {{ p.lastName }}" />
+          {%- else %}
+          <div class="player-photo" aria-hidden="true"></div>
+          {%- endif %}
           <div class="player-info">
-            <span class="player-number">#{{ p.jersey }}</span>
+            <span class="player-number">#{{ p.jersey }}{% if p.guest %} <span class="guest-tag">Guest</span>{% endif %}</span>
             <span class="player-name">{{ p.firstName }} {{ p.lastName }}</span>
           </div>
         </div>

@@ -8,25 +8,35 @@ export default function (eleventyConfig) {
   const list = (players) => Object.values(players || {});
 
   // Profiles are listed alphabetically by last name.
+  // Guest players always come after the regular roster.
+  const guestsLast = (a, b) => Number(!!a.guest) - Number(!!b.guest);
+
   eleventyConfig.addFilter("byLastName", (players) =>
     list(players).sort(
-      (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName)
+      (a, b) =>
+        guestsLast(a, b) ||
+        a.lastName.localeCompare(b.lastName) ||
+        a.firstName.localeCompare(b.firstName)
     )
   );
 
   // The "Find Player" menu and the printable sheet go in jersey order.
   eleventyConfig.addFilter("byJersey", (players) =>
-    list(players).sort((a, b) => Number(a.jersey) - Number(b.jersey))
+    list(players).sort((a, b) => guestsLast(a, b) || Number(a.jersey) - Number(b.jersey))
   );
 
   // Group a jersey-sorted roster into [{ year, players }] for the "Find Player" menu.
+  // Guest players get their own "Guest" group at the end.
   eleventyConfig.addFilter("byClassYear", (players) => {
     const groups = new Map();
     for (const p of players) {
+      if (p.guest) continue;
       if (!groups.has(p.classYear)) groups.set(p.classYear, []);
       groups.get(p.classYear).push(p);
     }
-    return [...groups].sort(([a], [b]) => a - b).map(([year, players]) => ({ year, players }));
+    const years = [...groups].sort(([a], [b]) => a - b).map(([year, players]) => ({ year, players }));
+    const guests = players.filter((p) => p.guest);
+    return guests.length ? [...years, { year: "Guest", players: guests }] : years;
   });
 
   // Social links accept a full URL or just a handle ("@name" or "name").
