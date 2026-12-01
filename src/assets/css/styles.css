@@ -81,38 +81,43 @@ section[id^="player-"] {
     display: none;
 }
 
-/* SVG Drawing Path */
+/* Find Player box (desktop): the jump groups hug their numbers with even padding; main.js draws the
+   red outline to this box's size, leaving a gap in the top line for the label. */
 #drawing-path {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
     pointer-events: none;
     z-index: 1;
 }
 
-/* Updated "find a player by #" Text */
-.label-overlay {
+.find-player-text {
     position: absolute;
-    width: 1080px;
-    height: 180px;
-    top: 50%;
+    top: 0;
     left: 50%;
     transform: translate(-50%, -50%);
+    padding: 0 10px;
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--courage-navy);
+    white-space: nowrap;
     pointer-events: none;
     z-index: 5;
 }
 
-.find-player-text {
-    position: absolute;
-    left: 540px;
-    top: 48px;
-    transform: translateX(-50%);
-    text-transform: uppercase;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    color: var(--courage-navy);
+@media (min-width: 1280px) {
+    .jump-groups {
+        position: relative;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 22px;
+    }
 }
 
 /* GSAP Floating Name Animation */
@@ -168,7 +173,7 @@ section[id^="player-"] {
 /* Coach card + Player Sheet button inside the mobile Player Menu (header shows them on desktop). */
 .menu-extras { display: none; }
 
-@media (max-width: 1025px) {
+@media (max-width: 1279px) {
     .menu-extras {
         display: flex;
         flex-direction: column;
@@ -211,12 +216,6 @@ section[id^="player-"] {
         display: block;
     }
 
-    /* Sized so the roster's longest name fits on one line: (screen width - side padding) / name width in ems. */
-    .player-name {
-        font-size: min(3.5rem, calc((100vw - 2.5rem) / var(--name-ems, 10))) !important;
-        line-height: 0.95 !important;
-        padding-right: 0.08em; /* room for the italic overhang */
-    }
 
     .nav-container {
         padding: 8px 0 12px;
@@ -348,11 +347,8 @@ section[id^="player-"] {
         transform: none;
     }
 
-    #drawing-path {
-        display: none;
-    }
-
-    .label-overlay {
+    #drawing-path,
+    .find-player-text {
         display: none;
     }
 }
@@ -480,3 +476,21 @@ section[id^="player-"] {
     animation: event-caret 0.6s steps(1) infinite;
 }
 @keyframes event-caret { 50% { opacity: 0; } }
+
+/* Player name sized so the roster's longest name fits on one line.
+   Side by side with the photo (801–1279px): about 55% of the screen is the text column. */
+@media (min-width: 801px) and (max-width: 1279px) {
+    .player-name {
+        font-size: min(4.5rem, calc((100vw - 4rem) * 0.55 / var(--name-ems, 10))) !important;
+        line-height: 0.95 !important;
+        padding-right: 0.08em; /* room for the italic overhang */
+    }
+}
+/* Photo above the text (800px and narrower): full width minus side padding. */
+@media (max-width: 800px) {
+    .player-name {
+        font-size: min(3.5rem, calc((100vw - 2.5rem) / var(--name-ems, 10))) !important;
+        line-height: 0.95 !important;
+        padding-right: 0.08em;
+    }
+}

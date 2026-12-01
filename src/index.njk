@@ -62,18 +62,18 @@ permalink: /index.html
         </div>
       </div>
     </div>
-    <nav class="bg-courage-navy text-white px-4 py-3 min-[1026px]:p-6 sticky top-0 z-50 shadow-xl border-b border-courage-blue/20">
-      <div class="max-w-7xl mx-auto flex flex-col min-[1026px]:flex-row items-center gap-6 min-[1026px]:gap-5 xl:gap-8">
-        <div class="flex items-center gap-3 min-[1026px]:gap-4 justify-center min-[1026px]:justify-start min-[1026px]:shrink-0">
-          <img src="/assets/images/courage-192.webp" width="192" height="192" alt="NC Courage logo" class="w-10 min-[1026px]:w-24 object-contain shrink-0" />
+    <nav class="bg-courage-navy text-white px-4 py-3 xl:p-6 sticky top-0 z-50 shadow-xl border-b border-courage-blue/20">
+      <div class="max-w-7xl mx-auto flex flex-col xl:flex-row items-center gap-6 xl:gap-5 2xl:gap-8">
+        <div class="flex items-center gap-3 xl:gap-4 justify-center xl:justify-start xl:shrink-0">
+          <img src="/assets/images/courage-192.webp" width="192" height="192" alt="NC Courage logo" class="w-10 xl:w-20 2xl:w-24 object-contain shrink-0" />
           <div>
-            <h1 class="font-black italic uppercase tracking-tighter text-xl min-[1026px]:text-2xl leading-none">{{ site.title }}</h1>
+            <h1 class="font-black italic uppercase tracking-tighter text-xl 2xl:text-2xl leading-none">{{ site.title }}</h1>
             <p class="text-[10px] uppercase tracking-widest text-courage-blue font-bold mt-1">{{ site.subtitle }}</p>
           </div>
         </div>
-        {#- On phones/tablets the coach card and Player Sheet button move to the bottom of the Player Menu. #}
+        {#- Below 1280px the coach card and Player Sheet button move to the bottom of the Player Menu. #}
         {#- Coach card and events carousel sit together, same height. #}
-        <div class="hidden min-[1026px]:flex items-stretch gap-4 shrink-0">
+        <div class="hidden xl:flex items-stretch gap-4 shrink-0">
           <div class="text-left text-xs leading-relaxed rounded-lg px-5 py-3 bg-white/5">
             <p class="text-courage-blue uppercase tracking-wider font-black text-[10px]">Head Coach</p>
             <p class="font-bold text-white">{{ site.coachName }}</p>
@@ -88,7 +88,7 @@ permalink: /index.html
             The title rolls to the next category when its dates are done (see main.js). Ended events are dropped at build and in the browser. #}
         {%- set eventCats = events | eventCategories %}
         {%- if eventCats.length %}
-        <section class="event-carousel relative w-[260px] xl:w-[300px] shrink-0 rounded-lg px-4 py-3 bg-white/5" aria-label="Upcoming events" aria-roledescription="carousel">
+        <section class="event-carousel relative w-[280px] 2xl:w-[300px] shrink-0 rounded-lg px-4 py-3 bg-white/5" aria-label="Upcoming events" aria-roledescription="carousel">
           <div class="event-title-wrap pr-14" aria-live="polite">
             <p class="event-title inline-block text-courage-blue uppercase tracking-wider font-black text-[10px]">{{ eventCats[0].title }}</p>
           </div>
@@ -118,28 +118,23 @@ permalink: /index.html
         </section>
         {%- endif %}
         </div>
-        <div class="hidden min-[1026px]:flex justify-end ml-auto shrink-0">
+        <div class="hidden xl:flex justify-end ml-auto shrink-0">
           <a href="/player-sheets.html" class="px-6 py-3 border-2 border-courage-blue text-white font-bold uppercase tracking-widest text-xs rounded-full hover:bg-courage-blue transition">Player Sheet</a>
         </div>
       </div>
     </nav>
 
     <div class="bg-slate-50 border-b border-slate-200 nav-container overflow-hidden">
-      <svg id="drawing-path" width="1080" height="180" viewBox="0 0 1080 180" fill="none">
-        <path id="outline" d="M660,55 L1050,55 L1050,135 L30,135 L30,55 L420,55" stroke="#E31837" stroke-width="2" stroke-linecap="round" />
-      </svg>
-
-      <div class="label-overlay">
-        <span class="find-player-text">Find Player</span>
-      </div>
-
       <div class="max-w-7xl mx-auto px-4 relative z-10">
         <button id="playerMenuToggle" class="player-menu-toggle" type="button" aria-expanded="false" aria-controls="playerJumpGroups">
           <span>Player Menu</span>
           <span class="menu-icon" aria-hidden="true"></span>
         </button>
 
-        <div id="playerJumpGroups" class="jump-groups flex flex-wrap items-center justify-center gap-x-6 gap-y-4 md:gap-12 mt-3 mb-4 md:mt-6 md:mb-6">
+        <div id="playerJumpGroups" class="jump-groups flex flex-wrap items-center justify-center gap-x-6 gap-y-4 xl:gap-12 xl:my-6">
+          {#- Desktop: red box drawn around the numbers by main.js, sized to this box; label sits in a gap on the top line. #}
+          <svg id="drawing-path" aria-hidden="true"><path id="outline" stroke="#E31837" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
+          <span class="find-player-text">Find Player</span>
           {%- for group in rosterGroups %}
           <div class="year-group">
             <span class="group-year-label">{{ group.year }}</span>
@@ -175,9 +170,9 @@ permalink: /index.html
       {%- for p in profiles %}
       {%- set fullName = p.firstName + " " + p.lastName %}
       <section id="player-{{ p.jersey }}" class="player-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-8 lg:gap-x-12 lg:gap-y-0">
+        <div class="grid grid-cols-1 min-[801px]:grid-cols-12 min-[801px]:grid-rows-[auto_1fr] gap-8 min-[801px]:gap-x-12 min-[801px]:gap-y-0">
           {#- Name block is its own grid item so it sits above the photo on phones and beside it on desktop. #}
-          <header class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:pt-4 lg:mb-10">
+          <header class="min-[801px]:col-span-7 min-[801px]:col-start-6 min-[801px]:row-start-1 min-[801px]:pt-4 min-[801px]:mb-10">
             <h2 class="text-sm font-black uppercase tracking-[0.4em] text-courage-red mb-2">{{ p.highSchool or "High School TBD" }}</h2>
             <h1 class="player-name text-7xl font-black text-courage-navy italic tracking-tighter uppercase leading-[0.9]">{{ p.firstName }} <span class="text-courage-blue">{{ p.lastName }}</span></h1>
             <p class="mt-4 text-xl font-bold text-slate-500 uppercase">Class of {{ p.classYear }}{% if p.guest %} <span class="text-courage-red">&middot; Guest Player</span>{% endif %}</p>
@@ -185,12 +180,12 @@ permalink: /index.html
             <p class="mt-2 text-sm font-black uppercase tracking-widest text-courage-navy">Committed to {{ p.committedTo }}</p>
             {%- endif %}
           </header>
-          <div class="lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:row-span-2">
-            <div class="lg:sticky lg:top-32">
+          <div class="min-[801px]:col-span-5 min-[801px]:col-start-1 min-[801px]:row-start-1 min-[801px]:row-span-2">
+            <div class="min-[801px]:sticky min-[801px]:top-32">
               <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100 shadow-2xl border-4 border-slate-50">
                 {%- if p.photo %}
                 {{ p.photo | picture(fullName, {
-                  sizes: "(min-width: 1024px) 500px, calc(100vw - 40px)",
+                  sizes: "(min-width: 1280px) 500px, (min-width: 801px) 40vw, calc(100vw - 40px)",
                   pictureAttrs: 'class="block w-full h-full"',
                   attrs: 'class="w-full h-full object-cover" ' + ('fetchpriority="high"' if p.jersey == firstUp.jersey else 'loading="lazy" decoding="async"')
                 }) | safe }}
@@ -246,8 +241,8 @@ permalink: /index.html
               </div>
             </div>
           </div>
-          <div class="lg:col-span-7 lg:col-start-6 lg:row-start-2">
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-10 text-center">
+          <div class="min-[801px]:col-span-7 min-[801px]:col-start-6 min-[801px]:row-start-2">
+            <div class="grid grid-cols-2 sm:grid-cols-5 min-[801px]:grid-cols-3 xl:grid-cols-5 gap-4 mb-10 text-center">
               <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
                 <span class="block text-[10px] text-slate-400 font-black mb-1">GPA</span>{{ stat(p.gpa) }}
               </div>

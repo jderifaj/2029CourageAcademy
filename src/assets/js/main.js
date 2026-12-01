@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelectorAll(".jump-link");
     const curtain = document.getElementById("topCurtain");
     const backToTop = document.getElementById("backToTop");
-    const mobileQuery = window.matchMedia("(max-width: 1025px)");
+    const mobileQuery = window.matchMedia("(max-width: 1279px)");
     const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const canHover = () => !mobileQuery.matches && hoverQuery.matches;
@@ -15,12 +15,26 @@ document.addEventListener("DOMContentLoaded", () => {
     // Intro: draw red box around Find Player, then flash jersey numbers (desktop only).
     let introDone = false;
     const intro = gsap.timeline({ defaults: { ease: "sine.inOut" }, onComplete: () => (introDone = true) });
+    // The outline is drawn to the Find Player box's size (redrawn on resize), with a gap in the top line for the label.
     const outline = document.getElementById("outline");
-    if (outline) {
+    const outlineSvg = document.getElementById("drawing-path");
+    const findLabel = document.querySelector(".find-player-text");
+    const drawOutline = () => {
+        const box = outlineSvg?.parentElement;
+        if (!box || mobileQuery.matches) return false;
+        const w = box.clientWidth, h = box.clientHeight, cx = w / 2;
+        const gap = (findLabel?.offsetWidth || 120) / 2;
+        outlineSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        outline.setAttribute("d", `M${cx + gap},1 H${w - 1} V${h - 1} H1 V1 H${cx - gap}`);
+        return true;
+    };
+    if (outline && drawOutline()) {
         const length = outline.getTotalLength();
         gsap.set(outline, { strokeDasharray: length, strokeDashoffset: length });
-        intro.to(outline, { strokeDashoffset: 0, duration: 2.5, ease: "power2.inOut" });
+        intro.to(outline, { strokeDashoffset: 0, duration: 2.5, ease: "power2.inOut", onComplete: () => gsap.set(outline, { clearProps: "strokeDasharray,strokeDashoffset" }) });
     }
+    // Redraw whenever the box itself changes size (window resize, menu/desktop switch, roster changes).
+    if (outline && "ResizeObserver" in window) new ResizeObserver(() => drawOutline()).observe(outlineSvg.parentElement);
     if (!mobileQuery.matches) {
         intro.to(links, { backgroundColor: "var(--courage-red)", scale: 1.1, duration: 0.2, stagger: { each: 0.06, from: "end" } }, "-=1.0");
         intro.to(links, { backgroundColor: "var(--courage-navy)", scale: 1, duration: 0.6, stagger: 0.04 });
