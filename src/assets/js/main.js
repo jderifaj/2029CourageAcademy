@@ -59,6 +59,37 @@ document.addEventListener("DOMContentLoaded", () => {
         tl.to(".jump-link", { backgroundColor: "var(--courage-navy)", scale: 1, duration: 0.6, stagger: 0.04 });
     }
 
+    // Page jumps (Back to Top and the jersey-number links) drop a navy curtain,
+    // jump behind it, then lift it. Reduced-motion users just jump.
+    const curtain = document.getElementById("topCurtain");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let curtainBusy = false;
+
+    function coverJump(jump, fallback = jump) {
+        if (!curtain || reduceMotion.matches) {
+            (reduceMotion.matches ? jump : fallback)();
+            return;
+        }
+        if (curtainBusy) {
+            return;
+        }
+        curtainBusy = true;
+
+        const inner = curtain.querySelector(".curtain-inner");
+        gsap.timeline({
+            onComplete: () => {
+                gsap.set(curtain, { autoAlpha: 0 });
+                curtainBusy = false;
+            }
+        })
+            .set(curtain, { autoAlpha: 1, yPercent: -100 })
+            .set(inner, { autoAlpha: 0, y: 24 })
+            .to(curtain, { yPercent: 0, duration: 0.6, ease: "power3.inOut" })
+            .to(inner, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, "-=0.15")
+            .add(jump)
+            .to(curtain, { yPercent: -100, duration: 0.7, ease: "power3.inOut" }, "+=0.7");
+    }
+
     const links = document.querySelectorAll(".jump-link");
     const isMobileMenuMode = () => menuToggle && window.getComputedStyle(menuToggle).display !== "none";
 
@@ -149,24 +180,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const scrollToTarget = () => {
+            const scrollToTarget = (behavior) => {
                 if (isMobileMenuMode()) {
                     const navHeight = stickyNav ? stickyNav.offsetHeight : 0;
                     const targetTop = target.getBoundingClientRect().top + window.scrollY;
                     const scrollTop = Math.max(targetTop - navHeight - 8, 0);
-                    window.scrollTo({ top: scrollTop, behavior: "smooth" });
+                    window.scrollTo({ top: scrollTop, behavior });
                 } else {
-                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    target.scrollIntoView({ behavior, block: "start" });
                 }
             };
 
+            // The menu closes while the curtain comes down, so the jump lands on the final layout.
             if (isMobileMenuMode() && navContainer && menuToggle) {
                 navContainer.classList.remove("menu-open");
                 menuToggle.setAttribute("aria-expanded", "false");
-                window.setTimeout(scrollToTarget, 220);
-            } else {
-                scrollToTarget();
             }
+            coverJump(() => scrollToTarget("instant"), () => scrollToTarget("smooth"));
         });
     });
     const btt = document.getElementById("backToTop");
@@ -184,33 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Drop a navy curtain, jump to the top behind it, then lift it.
-    const curtain = document.getElementById("topCurtain");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let curtainBusy = false;
-
     btt.addEventListener("click", () => {
-        if (!curtain || reduceMotion.matches) {
-            window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "instant" : "smooth" });
-            return;
-        }
-        if (curtainBusy) {
-            return;
-        }
-        curtainBusy = true;
-
-        const inner = curtain.querySelector(".curtain-inner");
-        gsap.timeline({
-            onComplete: () => {
-                gsap.set(curtain, { autoAlpha: 0 });
-                curtainBusy = false;
-            }
-        })
-            .set(curtain, { autoAlpha: 1, yPercent: -100 })
-            .set(inner, { autoAlpha: 0, y: 24 })
-            .to(curtain, { yPercent: 0, duration: 0.6, ease: "power3.inOut" })
-            .to(inner, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, "-=0.15")
-            .add(() => window.scrollTo({ top: 0, behavior: "instant" }))
-            .to(curtain, { yPercent: -100, duration: 0.7, ease: "power3.inOut" }, "+=0.7");
+        coverJump(() => window.scrollTo({ top: 0, behavior: "instant" }), () => window.scrollTo({ top: 0, behavior: "smooth" }));
     });
 });

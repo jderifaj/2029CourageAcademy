@@ -361,10 +361,10 @@ section[id^="player-"] {
 
 /* Instagram button: the real Instagram gradient so it reads as a live link. */
 .btn-instagram {
-    background: linear-gradient(45deg, #feda75 0%, #fa7e1e 22%, #d62976 50%, #962fbf 75%, #4f5bd5 100%);
-    box-shadow: 0 6px 16px -6px rgba(214, 41, 118, 0.55);
+    background: linear-gradient(45deg, #f4cf7e 0%, #ef9a5c 22%, #d9578f 50%, #a35cc6 75%, #6d7bd8 100%);
+    box-shadow: 0 4px 12px -6px rgba(214, 41, 118, 0.35);
 }
-.btn-instagram:hover { filter: brightness(1.08) saturate(1.1); transform: translateY(-1px); }
+.btn-instagram:hover { filter: brightness(1.05); transform: translateY(-1px); }
 
 /* Back to Top curtain (same look as the share image, design/og.html). */
 #topCurtain {
