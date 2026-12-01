@@ -75,6 +75,34 @@ export default function (eleventyConfig) {
     await Promise.all([...photos.map((p) => Image(photoFile(p), PHOTO_OPTIONS)), fetchCommitLogos(players)]);
   });
 
+  // Upcoming showcases (not yet ended, Eastern time), soonest first, with display text:
+  // badgeMonth "Dec", badgeDays "5–7" (or "Jan 30–Feb 1"), full "Sat, Dec 5 – Mon, Dec 7, 2026".
+  eleventyConfig.addFilter("upcomingShowcases", (data) => {
+    const day = (iso) => new Date(str(iso) + "T12:00:00Z");
+    const fmt = (d, opts) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); // YYYY-MM-DD, Eastern
+    return (data?.events || [])
+      .filter((e) => str(e.name) && str(e.start))
+      .map((e) => ({ ...e, end: str(e.end) || str(e.start) }))
+      .filter((e) => e.end >= today)
+      .sort((a, b) => a.start.localeCompare(b.start))
+      .map((e) => {
+        const s = day(e.start), en = day(e.end);
+        const sameDay = e.start === e.end;
+        const sameMonth = fmt(s, { month: "short", year: "numeric" }) === fmt(en, { month: "short", year: "numeric" });
+        const long = (d) => fmt(d, { weekday: "short", month: "short", day: "numeric" });
+        return {
+          name: e.name,
+          end: e.end,
+          badgeMonth: fmt(s, { month: "short" }),
+          badgeDays: sameDay ? fmt(s, { day: "numeric" })
+            : sameMonth ? `${fmt(s, { day: "numeric" })}–${fmt(en, { day: "numeric" })}`
+            : `${fmt(s, { day: "numeric" })}–${fmt(en, { month: "short", day: "numeric" })}`,
+          full: sameDay ? `${long(s)}, ${fmt(s, { year: "numeric" })}` : `${long(s)} – ${long(en)}, ${fmt(en, { year: "numeric" })}`,
+        };
+      });
+  });
+
   // Committed school's logo URL, or "" if there isn't one.
   eleventyConfig.addFilter("schoolLogo", (school) =>
     logoSlug(school) && fs.existsSync(logoFile(school)) ? "/assets/logos/" + logoSlug(school) + ".png" : ""

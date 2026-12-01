@@ -63,8 +63,8 @@ permalink: /index.html
       </div>
     </div>
     <nav class="bg-courage-navy text-white px-4 py-3 min-[1026px]:p-6 sticky top-0 z-50 shadow-xl border-b border-courage-blue/20">
-      <div class="max-w-7xl mx-auto grid grid-cols-1 min-[1026px]:grid-cols-3 items-center gap-6">
-        <div class="flex items-center gap-3 min-[1026px]:gap-4 justify-center min-[1026px]:justify-start">
+      <div class="max-w-7xl mx-auto flex flex-col min-[1026px]:flex-row items-center gap-6 min-[1026px]:gap-5 xl:gap-8">
+        <div class="flex items-center gap-3 min-[1026px]:gap-4 justify-center min-[1026px]:justify-start min-[1026px]:shrink-0">
           <img src="/assets/images/courage-192.webp" width="192" height="192" alt="NC Courage logo" class="w-10 min-[1026px]:w-24 object-contain shrink-0" />
           <div>
             <h1 class="font-black italic uppercase tracking-tighter text-xl min-[1026px]:text-2xl leading-none">{{ site.title }}</h1>
@@ -72,8 +72,9 @@ permalink: /index.html
           </div>
         </div>
         {#- On phones/tablets the coach card and Player Sheet button move to the bottom of the Player Menu. #}
-        <div class="hidden min-[1026px]:flex justify-center">
-          <div class="text-left text-xs leading-relaxed rounded-lg px-5 py-3 bg-white/5 min-w-[280px]">
+        {#- Coach card and showcases carousel sit together, same height. #}
+        <div class="hidden min-[1026px]:flex items-stretch gap-4 shrink-0">
+          <div class="text-left text-xs leading-relaxed rounded-lg px-5 py-3 bg-white/5">
             <p class="text-courage-blue uppercase tracking-wider font-black text-[10px]">Head Coach</p>
             <p class="font-bold text-white">{{ site.coachName }}</p>
             {%- if site.coachEmail %}
@@ -83,8 +84,36 @@ permalink: /index.html
             <p><a href="{{ site.coachPhone | telHref }}" class="text-courage-blue hover:text-white transition">{{ site.coachPhone }}</a></p>
             {%- endif %}
           </div>
+        {#- Upcoming showcases, one at a time, rotating (see main.js). Past events are dropped at build and in the browser. #}
+        {%- set upcoming = showcases | upcomingShowcases %}
+        {%- if upcoming.length %}
+        <section class="showcase-carousel relative w-[250px] xl:w-[290px] shrink-0 rounded-lg px-4 py-3 bg-white/5" aria-label="Upcoming showcases" aria-roledescription="carousel">
+          <p class="text-courage-blue uppercase tracking-wider font-black text-[10px]">Upcoming Showcases</p>
+          <ul class="showcase-track grid mt-1.5">
+            {%- for e in upcoming %}
+            <li class="showcase-slide flex items-center gap-3 [grid-area:1/1]" data-end="{{ e.end }}" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ upcoming.length }}"{% if not loop.first %} hidden{% endif %}>
+              <span class="shrink-0 flex flex-col items-center justify-center w-12 h-12 rounded-md bg-white/10 leading-none">
+                <span class="text-[10px] uppercase tracking-[0.15em] text-courage-blue font-black">{{ e.badgeMonth }}</span>
+                <span class="mt-1 text-xs font-black italic whitespace-nowrap">{{ e.badgeDays }}</span>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-bold text-white text-xs leading-snug truncate" title="{{ e.name }}">{{ e.name }}</span>
+                <span class="block text-[11px] text-white/60 leading-snug min-h-[1.375em]"><span class="sr-only">{{ e.full }}</span><span class="showcase-when" data-text="{{ e.full }}" aria-hidden="true">{{ e.full }}</span></span>
+              </span>
+            </li>
+            {%- endfor %}
+          </ul>
+          {%- if upcoming.length > 1 %}
+          <div class="showcase-dots absolute top-3 right-4 flex gap-1.5">
+            {%- for e in upcoming %}
+            <button type="button" class="showcase-dot" aria-label="Show {{ e.name }}"{% if loop.first %} aria-current="true"{% endif %}></button>
+            {%- endfor %}
+          </div>
+          {%- endif %}
+        </section>
+        {%- endif %}
         </div>
-        <div class="hidden min-[1026px]:flex justify-end">
+        <div class="hidden min-[1026px]:flex justify-end ml-auto shrink-0">
           <a href="/player-sheets.html" class="px-6 py-3 border-2 border-courage-blue text-white font-bold uppercase tracking-widest text-xs rounded-full hover:bg-courage-blue transition">Player Sheet</a>
         </div>
       </div>

@@ -114,4 +114,65 @@ document.addEventListener("DOMContentLoaded", () => {
         update();
         backToTop.addEventListener("click", () => coverJump((behavior) => window.scrollTo({ top: 0, behavior })));
     }
+
+    // Upcoming Showcases carousel: drop events that have ended, then rotate every 5s.
+    // Pauses while hovered or focused; dots jump to a showcase.
+    document.querySelectorAll(".showcase-carousel").forEach((carousel) => {
+        const pad = (n) => String(n).padStart(2, "0");
+        const now = new Date();
+        const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const allSlides = [...carousel.querySelectorAll(".showcase-slide")];
+        const allDots = [...carousel.querySelectorAll(".showcase-dot")];
+        allSlides.forEach((slide, i) => {
+            if (slide.dataset.end < today) {
+                slide.remove();
+                allDots[i]?.remove();
+            }
+        });
+        const slides = [...carousel.querySelectorAll(".showcase-slide")];
+        const dots = [...carousel.querySelectorAll(".showcase-dot")];
+        if (!slides.length) return carousel.remove();
+        if (dots.length < 2) carousel.querySelector(".showcase-dots")?.remove();
+
+        // Date line under the name types itself in each time its slide shows.
+        let typing;
+        const typeIn = (el) => {
+            clearInterval(typing);
+            if (!el) return;
+            const text = el.dataset.text;
+            if (reduceMotion.matches) return (el.textContent = text);
+            let i = 0;
+            el.textContent = "";
+            el.classList.add("is-typing");
+            typing = setInterval(() => {
+                el.textContent = text.slice(0, ++i);
+                if (i >= text.length) {
+                    clearInterval(typing);
+                    setTimeout(() => el.classList.remove("is-typing"), 600);
+                }
+            }, 35);
+        };
+
+        let current = 0;
+        const show = (n) => {
+            current = (n + slides.length) % slides.length;
+            carousel.querySelectorAll(".showcase-when.is-typing").forEach((el) => el.classList.remove("is-typing"));
+            typeIn(slides[current].querySelector(".showcase-when"));
+            slides.forEach((s, i) => {
+                s.hidden = i !== current;
+                s.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
+            });
+            dots.forEach((d, i) => (i === current ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
+        };
+        show(0);
+        dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+
+        if (slides.length < 2) return;
+        let paused = false;
+        ["mouseenter", "focusin"].forEach((e) => carousel.addEventListener(e, () => (paused = true)));
+        ["mouseleave", "focusout"].forEach((e) => carousel.addEventListener(e, () => (paused = false)));
+        setInterval(() => {
+            if (!paused && !document.hidden) show(current + 1);
+        }, 5000);
+    });
 });

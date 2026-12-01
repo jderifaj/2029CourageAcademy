@@ -450,3 +450,29 @@ section[id^="player-"] {
     .curtain-year { font-size: min(22vh, 120px); }
     .curtain-facts { display: none; }
 }
+
+/* Upcoming Showcases carousel in the header (rotation in main.js). */
+.showcase-slide { transition: opacity 0.5s ease, visibility 0.5s; }
+.showcase-slide[hidden] { display: flex; visibility: hidden; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .showcase-slide { transition: none; } }
+.showcase-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.25);
+    transition: background-color 0.3s;
+}
+.showcase-dot[aria-current="true"] { background-color: var(--courage-blue); }
+.showcase-dot:focus-visible { outline: 2px solid var(--courage-blue); outline-offset: 2px; }
+/* Typing caret on the showcase date line. */
+.showcase-when.is-typing::after {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    margin-left: 1px;
+    vertical-align: -2px;
+    background-color: var(--courage-blue);
+    animation: showcase-caret 0.6s steps(1) infinite;
+}
+@keyframes showcase-caret { 50% { opacity: 0; } }
