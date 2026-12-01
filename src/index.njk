@@ -162,10 +162,12 @@ permalink: /index.html
       </div>
     </div>
 
-    {#- Profiles follow the Find Player menu order. The first one gets its photo loaded right away. #}
-    {%- set firstUp = rosterGroups[0].players[0] %}
+    {#- Profiles run in jersey order (guests last), whatever the class year; the Find Player menu stays grouped by year.
+        The first one gets its photo loaded right away. #}
+    {%- set profiles = players | byJersey %}
+    {%- set firstUp = profiles[0] %}
     <main style="--name-ems: {{ players | nameEms }}">
-      {%- for group in rosterGroups %}{% for p in group.players %}
+      {%- for p in profiles %}
       {%- set fullName = p.firstName + " " + p.lastName %}
       <section id="player-{{ p.jersey }}" class="player-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-8 lg:gap-x-12 lg:gap-y-0">
@@ -275,7 +277,7 @@ permalink: /index.html
           </div>
         </div>
       </section>
-      {%- endfor %}{% endfor %}
+      {%- endfor %}
     </main>
 
     <footer class="bg-courage-navy text-white p-12 text-center border-t border-slate-800">
