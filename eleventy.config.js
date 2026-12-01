@@ -3,6 +3,7 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.addPassthroughCopy("src/admin");
   eleventyConfig.addPassthroughCopy("src/assets");
+  eleventyConfig.addPassthroughCopy("src/favicon.ico");
 
   // Player data files live in src/_data/players/*.json (one per player, edited via Sveltia CMS).
   const list = (players) => Object.values(players || {});
