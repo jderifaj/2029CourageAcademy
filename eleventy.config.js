@@ -83,6 +83,12 @@ export default function (eleventyConfig) {
     return guests.length ? [...years, { year: "Guest", players: guests }] : years;
   });
 
+  // True when a link field holds something real (not blank, "N/A", "None", "TBD", "-").
+  eleventyConfig.addFilter("hasLink", (value) => {
+    const v = str(value);
+    return !!v && !/^(n\/?a|none|tbd|-+)$/i.test(v);
+  });
+
   // Social link: full URL, bare domain URL, or just a handle ("@name" / "name").
   const socialBase = { instagram: "https://www.instagram.com/", x: "https://x.com/" };
   eleventyConfig.addFilter("socialUrl", (value, network) => {

@@ -173,21 +173,23 @@ permalink: /index.html
                   <p class="text-4xl sm:text-5xl font-black italic pr-1">#{{ p.jersey }}</p>
                 </div>
               </div>
+              {%- set hasHighlight = p.highlightUrl | hasLink %}
+              {%- set hasInstagram = p.instagram | hasLink %}
+              {%- set hasX = p.x | hasLink %}
+              {%- if hasHighlight or hasInstagram or hasX %}
               <div class="mt-6 flex flex-col gap-3">
-                {%- if p.highlightUrl %}
+                {%- if hasHighlight %}
                 <a href="{{ p.highlightUrl }}" target="_blank" rel="noopener noreferrer" class="btn-highlight flex items-center justify-center w-full px-6 py-4 text-white font-black uppercase tracking-widest rounded-xl shadow-lg">Watch Highlight Film</a>
-                {%- else %}
-                <div class="flex items-center justify-center w-full px-6 py-4 text-slate-400 font-black uppercase tracking-widest rounded-xl border-2 border-dashed border-slate-200">Highlight Film Coming Soon</div>
                 {%- endif %}
-                {%- if p.instagram or p.x %}
+                {%- if hasInstagram or hasX %}
                 <div class="flex gap-3">
-                  {%- if p.instagram %}
+                  {%- if hasInstagram %}
                   <a href="{{ p.instagram | socialUrl('instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="{{ p.firstName }} {{ p.lastName }} on Instagram" class="btn-instagram flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-transparent text-white font-black uppercase tracking-widest text-xs transition">
                     <svg aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
                     Instagram
                   </a>
                   {%- endif %}
-                  {%- if p.x %}
+                  {%- if hasX %}
                   <a href="{{ p.x | socialUrl('x') }}" target="_blank" rel="noopener noreferrer" aria-label="{{ p.firstName }} {{ p.lastName }} on X" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-slate-200 text-courage-navy font-black uppercase tracking-widest text-xs hover:border-courage-navy transition">
                     <svg aria-hidden="true" viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                     X / Twitter
@@ -196,6 +198,7 @@ permalink: /index.html
                 </div>
                 {%- endif %}
               </div>
+              {%- endif %}
               <div class="mt-6 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-600 space-y-2">
                 <p><span class="font-bold text-slate-900">Email:</span> {% if p.email %}{{ p.email }}{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
                 <p><span class="font-bold text-slate-900">Phone:</span> {% if p.phone %}<a href="{{ p.phone | telHref }}" class="whitespace-nowrap hover:text-courage-red">{{ p.phone | phoneFormat }}</a>{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
