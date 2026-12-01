@@ -115,24 +115,26 @@ document.addEventListener("DOMContentLoaded", () => {
         backToTop.addEventListener("click", () => coverJump((behavior) => window.scrollTo({ top: 0, behavior })));
     }
 
-    // Upcoming Showcases carousel: drop events that have ended, then rotate every 5s.
-    // Pauses while hovered or focused; dots jump to a showcase.
-    document.querySelectorAll(".showcase-carousel").forEach((carousel) => {
+    // Events carousel: drop events that have ended, then show one every 5s, a category at a time.
+    // When the next event is in a new category, the title rolls over like a flip clock.
+    // Pauses while hovered or focused; dots (current category only) jump to an event.
+    document.querySelectorAll(".event-carousel").forEach((carousel) => {
         const pad = (n) => String(n).padStart(2, "0");
         const now = new Date();
         const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-        const allSlides = [...carousel.querySelectorAll(".showcase-slide")];
-        const allDots = [...carousel.querySelectorAll(".showcase-dot")];
-        allSlides.forEach((slide, i) => {
+        const allDots = [...carousel.querySelectorAll(".event-dot")];
+        [...carousel.querySelectorAll(".event-slide")].forEach((slide, i) => {
             if (slide.dataset.end < today) {
                 slide.remove();
                 allDots[i]?.remove();
             }
         });
-        const slides = [...carousel.querySelectorAll(".showcase-slide")];
-        const dots = [...carousel.querySelectorAll(".showcase-dot")];
+        const slides = [...carousel.querySelectorAll(".event-slide")];
+        const dots = [...carousel.querySelectorAll(".event-dot")];
         if (!slides.length) return carousel.remove();
-        if (dots.length < 2) carousel.querySelector(".showcase-dots")?.remove();
+        const title = carousel.querySelector(".event-title");
+        const titleOf = (i) => slides[i].dataset.title;
+        const inCategory = (i, c) => titleOf(i) === titleOf(c);
 
         // Date line under the name types itself in each time its slide shows.
         let typing;
@@ -153,17 +155,35 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 35);
         };
 
+        // Title roll: old title tips back out of view, new one rolls up into place, as one block.
+        const rollTitle = (text) => {
+            if (title.textContent === text) return;
+            gsap.killTweensOf(title);
+            if (reduceMotion.matches) return (title.textContent = text);
+            gsap.timeline()
+                .to(title, { rotateX: 90, opacity: 0, duration: 0.22, ease: "power2.in" })
+                .add(() => (title.textContent = text))
+                .fromTo(title, { rotateX: -90, opacity: 0 }, { rotateX: 0, opacity: 1, duration: 0.5, ease: "back.out(2.2)" });
+        };
+
         let current = 0;
         const show = (n) => {
             current = (n + slides.length) % slides.length;
-            carousel.querySelectorAll(".showcase-when.is-typing").forEach((el) => el.classList.remove("is-typing"));
-            typeIn(slides[current].querySelector(".showcase-when"));
+            carousel.querySelectorAll(".event-when.is-typing").forEach((el) => el.classList.remove("is-typing"));
+            rollTitle(titleOf(current));
+            typeIn(slides[current].querySelector(".event-when"));
+            const catSize = slides.filter((_, i) => inCategory(i, current)).length;
+            let pos = 0;
             slides.forEach((s, i) => {
                 s.hidden = i !== current;
-                s.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
+                if (inCategory(i, current)) s.setAttribute("aria-label", `${++pos} of ${catSize}`);
             });
-            dots.forEach((d, i) => (i === current ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
+            dots.forEach((d, i) => {
+                d.hidden = catSize < 2 || !inCategory(i, current);
+                i === current ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current");
+            });
         };
+        title.textContent = titleOf(0);
         show(0);
         dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
 

@@ -451,21 +451,25 @@ section[id^="player-"] {
     .curtain-facts { display: none; }
 }
 
-/* Upcoming Showcases carousel in the header (rotation in main.js). */
-.showcase-slide { transition: opacity 0.5s ease, visibility 0.5s; }
-.showcase-slide[hidden] { display: flex; visibility: hidden; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .showcase-slide { transition: none; } }
-.showcase-dot {
+/* Events carousel in the header (rotation in main.js). */
+.event-slide { transition: opacity 0.5s ease, visibility 0.5s; }
+.event-slide[hidden] { display: flex; visibility: hidden; opacity: 0; }
+.event-dot[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .event-slide { transition: none; } }
+.event-dot {
     width: 6px;
     height: 6px;
     border-radius: 9999px;
     background-color: rgba(255, 255, 255, 0.25);
     transition: background-color 0.3s;
 }
-.showcase-dot[aria-current="true"] { background-color: var(--courage-blue); }
-.showcase-dot:focus-visible { outline: 2px solid var(--courage-blue); outline-offset: 2px; }
-/* Typing caret on the showcase date line. */
-.showcase-when.is-typing::after {
+.event-dot[aria-current="true"] { background-color: var(--courage-blue); }
+.event-dot:focus-visible { outline: 2px solid var(--courage-blue); outline-offset: 2px; }
+/* Category title rolls like a flip clock (main.js); perspective gives the drum depth. */
+.event-title-wrap { perspective: 300px; }
+.event-title { transform-origin: 50% 50% -8px; backface-visibility: hidden; }
+/* Typing caret on the event date line. */
+.event-when.is-typing::after {
     content: "";
     display: inline-block;
     width: 1px;
@@ -473,6 +477,6 @@ section[id^="player-"] {
     margin-left: 1px;
     vertical-align: -2px;
     background-color: var(--courage-blue);
-    animation: showcase-caret 0.6s steps(1) infinite;
+    animation: event-caret 0.6s steps(1) infinite;
 }
-@keyframes showcase-caret { 50% { opacity: 0; } }
+@keyframes event-caret { 50% { opacity: 0; } }

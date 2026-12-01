@@ -89,38 +89,143 @@ collections:
       - { name: committed, label: Committed, widget: boolean, default: false, hint: Shows a COMMITTED badge on the photo and the printable sheet. }
       - { name: committedTo, label: Committed To, widget: string, required: false, hint: "School name, e.g. UNC or Duke. Shows \"Committed to UNC\" under the class year, and the school logo from ESPN on the COMMITTED badge." }
 
-  - name: showcases
-    label: Upcoming Showcases
-    description: Showcases rotate in the header next to the Head Coach card, soonest first. The day after a showcase ends it leaves the site and moves to Past Showcases, where it can't be edited.
+  - name: events
+    label: Events
+    description: Upcoming dates rotate in the header next to the Head Coach card, one category at a time (Showcases, Mid-Atlantic Cup, USL, National Championship). Categories with no upcoming dates are hidden. The day after an event ends it leaves the site and moves to that category's Past list, where it can't be edited.
     files:
-      - name: showcases
-        label: Upcoming Showcases
-        file: src/_data/showcases.json
+      - name: events
+        label: Events
+        file: src/_data/events.json
         format: json
         fields:
-          - name: events
-            label: Upcoming Showcases
-            label_singular: Showcase
-            widget: list
-            required: false
-            summary: "{{start}} – {{name}}"
-            fields:
-              - { name: name, label: Showcase Name, widget: string, hint: "e.g. ECNL Florida – Winter" }
-              - { name: start, label: First Day, widget: datetime, type: date }
-              - { name: end, label: Last Day, widget: datetime, type: date, required: false, hint: Leave blank for a one-day showcase. }
-          - name: past
-            label: Past Showcases
-            label_singular: Past Showcase
-            widget: list
-            required: false
-            readonly: true
+          - name: showcases
+            label: Showcases
+            widget: object
             collapsed: true
-            summary: "{{start}} – {{name}}"
-            hint: Moved here automatically once they end. Not shown on the site.
+            summary: "{{title}}"
             fields:
-              - { name: name, label: Showcase Name, widget: string }
-              - { name: start, label: First Day, widget: datetime, type: date }
-              - { name: end, label: Last Day, widget: datetime, type: date, required: false }
+              - { name: title, label: Carousel Title, widget: string, default: "Upcoming Showcases", hint: "Shown above these dates in the header, e.g. Upcoming Showcases" }
+              - name: upcoming
+                label: Upcoming
+                label_singular: Showcase
+                widget: list
+                required: false
+                summary: "{{start}} – {{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string, hint: "e.g. ECNL Florida – Winter" }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false, hint: Leave blank for a one-day event. }
+                  - { name: location, label: Location, widget: string, required: false, hint: "Optional, e.g. Truist Sports Park, Bermuda Run, NC" }
+              - name: past
+                label: Past
+                label_singular: Past Showcase
+                widget: list
+                required: false
+                readonly: true
+                collapsed: true
+                summary: "{{start}} – {{name}}"
+                hint: Moved here automatically once they end. Not shown on the site.
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false }
+                  - { name: location, label: Location, widget: string, required: false }
+          - name: midAtlanticCup
+            label: Mid-Atlantic Cup
+            widget: object
+            collapsed: true
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Carousel Title, widget: string, default: "Upcoming Mid-Atlantic Cup", hint: "Shown above these dates in the header, e.g. Upcoming Mid-Atlantic Cup" }
+              - name: upcoming
+                label: Upcoming
+                label_singular: Mid-Atlantic Cup Date
+                widget: list
+                required: false
+                summary: "{{start}} – {{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string, hint: "e.g. Mid-Atlantic Cup Playoffs" }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false, hint: Leave blank for a one-day event. }
+                  - { name: location, label: Location, widget: string, required: false, hint: "Optional, e.g. Truist Sports Park, Bermuda Run, NC" }
+              - name: past
+                label: Past
+                label_singular: Past Mid-Atlantic Cup Date
+                widget: list
+                required: false
+                readonly: true
+                collapsed: true
+                summary: "{{start}} – {{name}}"
+                hint: Moved here automatically once they end. Not shown on the site.
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false }
+                  - { name: location, label: Location, widget: string, required: false }
+          - name: usl
+            label: USL Game Schedule
+            widget: object
+            collapsed: true
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Carousel Title, widget: string, default: "Upcoming USL Games", hint: "Shown above these dates in the header, e.g. Upcoming USL Games" }
+              - name: upcoming
+                label: Upcoming
+                label_singular: USL Game
+                widget: list
+                required: false
+                summary: "{{start}} – {{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string, hint: "e.g. vs. Charlotte Independence" }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false, hint: Leave blank for a one-day event. }
+                  - { name: location, label: Location, widget: string, required: false, hint: "Optional, e.g. Truist Sports Park, Bermuda Run, NC" }
+              - name: past
+                label: Past
+                label_singular: Past USL Game
+                widget: list
+                required: false
+                readonly: true
+                collapsed: true
+                summary: "{{start}} – {{name}}"
+                hint: Moved here automatically once they end. Not shown on the site.
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false }
+                  - { name: location, label: Location, widget: string, required: false }
+          - name: nationalChampionship
+            label: National Championship Schedule
+            widget: object
+            collapsed: true
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Carousel Title, widget: string, default: "Upcoming National Championship", hint: "Shown above these dates in the header, e.g. Upcoming National Championship" }
+              - name: upcoming
+                label: Upcoming
+                label_singular: National Championship Date
+                widget: list
+                required: false
+                summary: "{{start}} – {{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string, hint: "e.g. ECNL National Playoffs" }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false, hint: Leave blank for a one-day event. }
+                  - { name: location, label: Location, widget: string, required: false, hint: "Optional, e.g. Truist Sports Park, Bermuda Run, NC" }
+              - name: past
+                label: Past
+                label_singular: Past National Championship Date
+                widget: list
+                required: false
+                readonly: true
+                collapsed: true
+                summary: "{{start}} – {{name}}"
+                hint: Moved here automatically once they end. Not shown on the site.
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false }
+                  - { name: location, label: Location, widget: string, required: false }
 
   - name: settings
     label: Site Settings

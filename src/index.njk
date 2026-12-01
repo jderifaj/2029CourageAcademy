@@ -72,7 +72,7 @@ permalink: /index.html
           </div>
         </div>
         {#- On phones/tablets the coach card and Player Sheet button move to the bottom of the Player Menu. #}
-        {#- Coach card and showcases carousel sit together, same height. #}
+        {#- Coach card and events carousel sit together, same height. #}
         <div class="hidden min-[1026px]:flex items-stretch gap-4 shrink-0">
           <div class="text-left text-xs leading-relaxed rounded-lg px-5 py-3 bg-white/5">
             <p class="text-courage-blue uppercase tracking-wider font-black text-[10px]">Head Coach</p>
@@ -84,32 +84,37 @@ permalink: /index.html
             <p><a href="{{ site.coachPhone | telHref }}" class="text-courage-blue hover:text-white transition">{{ site.coachPhone }}</a></p>
             {%- endif %}
           </div>
-        {#- Upcoming showcases, one at a time, rotating (see main.js). Past events are dropped at build and in the browser. #}
-        {%- set upcoming = showcases | upcomingShowcases %}
-        {%- if upcoming.length %}
-        <section class="showcase-carousel relative w-[250px] xl:w-[290px] shrink-0 rounded-lg px-4 py-3 bg-white/5" aria-label="Upcoming showcases" aria-roledescription="carousel">
-          <p class="text-courage-blue uppercase tracking-wider font-black text-[10px]">Upcoming Showcases</p>
-          <ul class="showcase-track grid mt-1.5">
-            {%- for e in upcoming %}
-            <li class="showcase-slide flex items-center gap-3 [grid-area:1/1]" data-end="{{ e.end }}" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ upcoming.length }}"{% if not loop.first %} hidden{% endif %}>
+        {#- Events carousel: one event at a time, a category at a time (Showcases, Mid-Atlantic Cup, USL, National Championship).
+            The title rolls to the next category when its dates are done (see main.js). Ended events are dropped at build and in the browser. #}
+        {%- set eventCats = events | eventCategories %}
+        {%- if eventCats.length %}
+        <section class="event-carousel relative w-[260px] xl:w-[300px] shrink-0 rounded-lg px-4 py-3 bg-white/5" aria-label="Upcoming events" aria-roledescription="carousel">
+          <div class="event-title-wrap pr-14" aria-live="polite">
+            <p class="event-title inline-block text-courage-blue uppercase tracking-wider font-black text-[10px]">{{ eventCats[0].title }}</p>
+          </div>
+          <ul class="event-track grid mt-1.5">
+            {%- for c in eventCats %}{% set catFirst = loop.first %}{% for e in c.events %}
+            <li class="event-slide flex items-center gap-3 [grid-area:1/1]" data-end="{{ e.end }}" data-title="{{ c.title }}" aria-roledescription="slide"{% if not (loop.first and catFirst) %} hidden{% endif %}>
               <span class="shrink-0 flex flex-col items-center justify-center w-12 h-12 rounded-md bg-white/10 leading-none">
                 <span class="text-[10px] uppercase tracking-[0.15em] text-courage-blue font-black">{{ e.badgeMonth }}</span>
                 <span class="mt-1 text-xs font-black italic whitespace-nowrap">{{ e.badgeDays }}</span>
               </span>
               <span class="min-w-0">
                 <span class="block font-bold text-white text-xs leading-snug truncate" title="{{ e.name }}">{{ e.name }}</span>
-                <span class="block text-[11px] text-white/60 leading-snug min-h-[1.375em]"><span class="sr-only">{{ e.full }}</span><span class="showcase-when" data-text="{{ e.full }}" aria-hidden="true">{{ e.full }}</span></span>
+                <span class="block text-[11px] text-white/60 leading-snug min-h-[1.375em]"><span class="sr-only">{{ e.full }}</span><span class="event-when" data-text="{{ e.full }}" aria-hidden="true">{{ e.full }}</span></span>
+                {%- if e.location %}
+                <span class="block text-[11px] text-white/40 leading-snug truncate" title="{{ e.location }}">{{ e.location }}</span>
+                {%- endif %}
               </span>
             </li>
-            {%- endfor %}
+            {%- endfor %}{% endfor %}
           </ul>
-          {%- if upcoming.length > 1 %}
-          <div class="showcase-dots absolute top-3 right-4 flex gap-1.5">
-            {%- for e in upcoming %}
-            <button type="button" class="showcase-dot" aria-label="Show {{ e.name }}"{% if loop.first %} aria-current="true"{% endif %}></button>
-            {%- endfor %}
+          {#- Dots for the category on screen only; main.js hides the rest, and all of them when it has one date. #}
+          <div class="event-dots absolute top-3 right-4 flex gap-1.5">
+            {%- for c in eventCats %}{% set catFirst = loop.first %}{% for e in c.events %}
+            <button type="button" class="event-dot" aria-label="Show {{ e.name }}, {{ e.full }}"{% if not catFirst or c.events.length < 2 %} hidden{% endif %}></button>
+            {%- endfor %}{% endfor %}
           </div>
-          {%- endif %}
         </section>
         {%- endif %}
         </div>
