@@ -1,13 +1,13 @@
 {
   "firstName": "Sadie",
   "lastName": "Sadler",
-  "position": "Striker / Midfield",
+  "position": "Striker / Attacking Midfielder",
   "jersey": 59,
   "photo": "/assets/images/00061.JPG",
   "highSchool": "Crossroads Flex HS",
   "classYear": 2029,
   "gpa": "3.9",
-  "height": "5' 5\"",
+  "height": "5' 4\"",
   "testLabel": "ACT/SAT",
   "testScore": "N/A",
   "major": "Business",
@@ -15,7 +15,9 @@
   "honors": [
     "Salvation Army Food Pantry Volunteer",
     "Special Olympics Volunteer",
-    "Crafts with Special Needs at Green Level HS"
+    "Crafts with Special Needs at Green Level HS",
+    "Christmas Warehouse & Salvation Army Volunteer",
+    "Feed the Children & Club Unified Volunteer"
   ],
   "email": "sadiesadlersoccer51@gmail.com",
   "phone": "",
