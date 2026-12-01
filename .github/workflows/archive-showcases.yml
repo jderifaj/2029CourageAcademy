@@ -1,8 +1,8 @@
-# Team site (team-site branch): every night, move showcases that have ended from
-# "Upcoming Showcases" to the read-only "Past Showcases" in Sveltia CMS. The commit
-# also redeploys u16courageacademy.netlify.app so the header carousel drops them.
+# Team site (team-site branch): every night, move events that have ended (Showcases,
+# Mid-Atlantic Cup, USL, National Championship) from each category's Upcoming list to its
+# read-only Past list in Sveltia CMS. The commit also redeploys u16courageacademy.netlify.app.
 # Lives on main because GitHub only runs scheduled workflows from the default branch.
-name: Archive past showcases (team site)
+name: Archive past events (team site)
 
 on:
   schedule:
@@ -26,8 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Move ended showcases to Past Showcases
-        run: node scripts/archive-showcases.mjs
+      - name: Move ended events to Past
+        run: node scripts/archive-events.mjs
       - name: Commit and push if anything moved
         run: |
           if git diff --quiet; then
@@ -36,5 +36,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Archive past showcases"
+          git commit -am "Archive past events"
           git push origin HEAD:team-site
