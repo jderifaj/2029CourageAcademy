@@ -82,12 +82,12 @@ collections:
       - { name: email, label: Email, widget: string, required: false }
       - { name: phone, label: Player Phone, widget: string, required: false, hint: "e.g. 919-555-1234. Leave blank to show TBD." }
       - { name: parents, label: Parents, widget: string, required: false, hint: "Names, optionally with phone numbers, e.g. Liz Agro (919) 555-1234, James Agro" }
-      - { name: highlightUrl, label: Highlight Film Link, widget: string, required: false, hint: "YouTube, Google Drive, Instagram, etc. Leave blank to show Highlight Film Coming Soon." }
+      - { name: highlightUrl, label: Highlight Film Link, widget: string, required: false, hint: "YouTube, Google Drive, Instagram, etc. Leave blank to hide the Highlight Film button." }
       - { name: instagram, label: Instagram, widget: string, required: false, hint: "Handle (e.g. @audrey) or full profile link. Leave blank to hide the Instagram button." }
       - { name: x, label: X / Twitter, widget: string, required: false, hint: "Handle (e.g. @audrey) or full profile link. Leave blank to hide the X button." }
       - { name: guest, label: Guest Player, widget: boolean, default: false, required: false, hint: "Guest players are listed after the regular roster, in their own Guest group in the menu, and at the end of the Player Sheet." }
       - { name: committed, label: Committed, widget: boolean, default: false, hint: Shows a COMMITTED badge on the photo and the printable sheet. }
-      - { name: committedTo, label: Committed To, widget: string, required: false, hint: "School name, e.g. UNC. Shows \"Committed to UNC\" under the class year." }
+      - { name: committedTo, label: Committed To, widget: string, required: false, hint: "School name, e.g. UNC or Duke. Shows \"Committed to UNC\" under the class year, and the school logo from ESPN on the COMMITTED badge." }
 
   - name: settings
     label: Site Settings

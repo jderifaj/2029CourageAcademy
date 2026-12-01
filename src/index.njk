@@ -160,7 +160,11 @@ permalink: /index.html
                 }) | safe }}
                 {%- endif %}
                 {%- if p.committed %}
-                <div class="absolute top-4 right-4 bg-courage-navy text-courage-blue px-4 py-2 font-black italic uppercase text-sm rounded-lg shadow-lg">Committed</div>
+                {%- set logo = p.committedTo | schoolLogo %}
+                <div class="absolute top-4 right-4 flex items-center gap-2 bg-courage-navy text-courage-blue {{ 'pl-2 pr-4 py-1.5' if logo else 'px-4 py-2' }} font-black italic uppercase text-sm rounded-lg shadow-lg">
+                  {%- if logo %}<img src="{{ logo }}" alt="{{ p.committedTo }}" width="32" height="32" class="w-8 h-8 object-contain">{% endif %}
+                  Committed
+                </div>
                 {%- endif %}
               </div>
               <div class="mt-8 bg-courage-navy text-white rounded-2xl p-5 sm:p-6 flex items-center justify-between shadow-xl">

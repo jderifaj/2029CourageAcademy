@@ -20,17 +20,65 @@ const escapeAttr = (s) => str(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").
 const list = (players) => Object.values(players || {});
 const guestsLast = (a, b) => Number(!!a.guest) - Number(!!b.guest);
 
+// College logos for committed players, from ESPN's women's college soccer team list.
+// Saved to src/assets/logos/<slug>.png; a file already there is used as-is (drop one in to override).
+const LOGO_DIR = "src/assets/logos";
+const ESPN_TEAMS = "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.ncaa.w.1/teams?limit=1000";
+const logoSlug = (school) => str(school).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const logoFile = (school) => path.join(LOGO_DIR, logoSlug(school) + ".png");
+// "University of North Carolina" / "Duke University" / "U.N.C." -> "north carolina" / "duke" / "unc"
+const schoolKey = (s) =>
+  str(s).toLowerCase().replace(/&/g, " and ").replace(/[.'’]/g, "")
+    .replace(/\b(the|university|univ|college|of|at)\b/g, " ").replace(/[^a-z0-9()]+/g, " ").trim();
+const SCHOOL_ALIASES = { "unc chapel hill": "north carolina", "unc ch": "north carolina", "chapel hill": "north carolina", "uva": "virginia" };
+
+async function fetchCommitLogos(players) {
+  const schools = [...new Set(players.filter((p) => p.committed && str(p.committedTo)).map((p) => str(p.committedTo)))]
+    .filter((s) => logoSlug(s) && !fs.existsSync(logoFile(s)));
+  if (!schools.length) return;
+  try {
+    const res = await fetch(ESPN_TEAMS);
+    if (!res.ok) throw new Error(`ESPN teams list: HTTP ${res.status}`);
+    const teams = (await res.json()).sports[0].leagues[0].teams.map((t) => t.team);
+    const fields = (t) => [t.displayName, t.location, t.shortDisplayName, `${t.location} ${t.name}`, t.abbreviation];
+    fs.mkdirSync(LOGO_DIR, { recursive: true });
+    for (const school of schools) {
+      const key = SCHOOL_ALIASES[schoolKey(school)] || schoolKey(school);
+      // Full names first, abbreviation last, so "Miami" finds Miami, not Miami (OH).
+      let team;
+      for (let i = 0; i < 5 && !team; i++) team = teams.find((t) => schoolKey(fields(t)[i]) === key);
+      const logos = team?.logos || [];
+      const logo = logos.find((l) => l.rel?.includes("dark")) || logos[0];
+      if (!logo) {
+        console.warn(`[logos] No ESPN logo found for "${school}"`);
+        continue;
+      }
+      const img = await fetch(logo.href);
+      if (!img.ok) throw new Error(`${logo.href}: HTTP ${img.status}`);
+      fs.writeFileSync(logoFile(school), Buffer.from(await img.arrayBuffer()));
+      console.log(`[logos] ${school} -> ${team.displayName}`);
+    }
+  } catch (err) {
+    console.warn(`[logos] Skipped: ${err.message}`);
+  }
+}
+
 export default function (eleventyConfig) {
   // Before build: make photo copies for every player that has a photo.
   eleventyConfig.on("eleventy.before", async () => {
     const dir = "src/_data/players";
-    const photos = fs
+    const players = fs
       .readdirSync(dir)
       .filter((f) => f.endsWith(".json"))
-      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).photo)
-      .filter((p) => p && fs.existsSync(photoFile(p)));
-    await Promise.all(photos.map((p) => Image(photoFile(p), PHOTO_OPTIONS)));
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+    const photos = players.map((p) => p.photo).filter((p) => p && fs.existsSync(photoFile(p)));
+    await Promise.all([...photos.map((p) => Image(photoFile(p), PHOTO_OPTIONS)), fetchCommitLogos(players)]);
   });
+
+  // Committed school's logo URL, or "" if there isn't one.
+  eleventyConfig.addFilter("schoolLogo", (school) =>
+    logoSlug(school) && fs.existsSync(logoFile(school)) ? "/assets/logos/" + logoSlug(school) + ".png" : ""
+  );
 
   // After build: compile Tailwind into _site/assets/css/tailwind.css.
   eleventyConfig.on("eleventy.after", () => {
