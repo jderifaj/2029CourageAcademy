@@ -1,220 +1,117 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const stickyNav = document.querySelector("nav");
+    // Page parts and screen checks.
+    const nav = document.querySelector("nav");
     const navContainer = document.querySelector(".nav-container");
     const menuToggle = document.getElementById("playerMenuToggle");
-    const yearGroups = document.querySelectorAll(".year-group");
-    const main = document.querySelector("main");
+    const links = document.querySelectorAll(".jump-link");
+    const curtain = document.getElementById("topCurtain");
+    const backToTop = document.getElementById("backToTop");
     const mobileQuery = window.matchMedia("(max-width: 1025px)");
     const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-
-    // Sort each year group's jump links numerically, then mirror that order in player sections.
-    const orderedSectionIds = [];
-
-    yearGroups.forEach((group) => {
-        const linkContainer = group.querySelector("div");
-        if (!linkContainer) {
-            return;
-        }
-
-        const links = Array.from(linkContainer.querySelectorAll(".jump-link"));
-        links.sort((a, b) => Number(a.textContent.trim()) - Number(b.textContent.trim()));
-        links.forEach((link) => {
-            linkContainer.appendChild(link);
-            const href = link.getAttribute("href");
-            if (href && href.startsWith("#")) {
-                orderedSectionIds.push(href.slice(1));
-            }
-        });
-    });
-
-    if (main) {
-        const sectionById = new Map(
-            Array.from(main.querySelectorAll(".player-section[id]")).map((section) => [section.id, section])
-        );
-
-        orderedSectionIds.forEach((id) => {
-            const section = sectionById.get(id);
-            if (section) {
-                main.appendChild(section);
-            }
-        });
-    }
-
-    let introAnimationComplete = false;
-    const tl = gsap.timeline({
-        defaults: { ease: "sine.inOut" },
-        onComplete: () => {
-            introAnimationComplete = true;
-        }
-    });
-    const path = document.querySelector("#outline");
-    if (path) {
-        const pathLength = path.getTotalLength();
-        gsap.set(path, { strokeDasharray: pathLength, strokeDashoffset: pathLength });
-        tl.to(path, { strokeDashoffset: 0, duration: 2.5, ease: "power2.inOut" });
-    }
-
-    if (!mobileQuery.matches) {
-        tl.to(".jump-link", { backgroundColor: "var(--courage-red)", scale: 1.1, duration: 0.2, stagger: { each: 0.06, from: "end" } }, "-=1.0");
-        tl.to(".jump-link", { backgroundColor: "var(--courage-navy)", scale: 1, duration: 0.6, stagger: 0.04 });
-    }
-
-    // Page jumps (Back to Top and the jersey-number links) drop a navy curtain,
-    // jump behind it, then lift it. Reduced-motion users just jump.
-    const curtain = document.getElementById("topCurtain");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canHover = () => !mobileQuery.matches && hoverQuery.matches;
+    const isMenuMode = () => menuToggle && getComputedStyle(menuToggle).display !== "none";
+
+    // Intro: draw red box around Find Player, then flash jersey numbers (desktop only).
+    let introDone = false;
+    const intro = gsap.timeline({ defaults: { ease: "sine.inOut" }, onComplete: () => (introDone = true) });
+    const outline = document.getElementById("outline");
+    if (outline) {
+        const length = outline.getTotalLength();
+        gsap.set(outline, { strokeDasharray: length, strokeDashoffset: length });
+        intro.to(outline, { strokeDashoffset: 0, duration: 2.5, ease: "power2.inOut" });
+    }
+    if (!mobileQuery.matches) {
+        intro.to(links, { backgroundColor: "var(--courage-red)", scale: 1.1, duration: 0.2, stagger: { each: 0.06, from: "end" } }, "-=1.0");
+        intro.to(links, { backgroundColor: "var(--courage-navy)", scale: 1, duration: 0.6, stagger: 0.04 });
+    }
+
+    // Curtain: drop navy curtain, jump page behind it, lift curtain. No motion wanted = plain jump.
     let curtainBusy = false;
-
-    function coverJump(jump, fallback = jump) {
-        if (!curtain || reduceMotion.matches) {
-            (reduceMotion.matches ? jump : fallback)();
-            return;
-        }
-        if (curtainBusy) {
-            return;
-        }
+    function coverJump(scroll) {
+        if (reduceMotion.matches) return scroll("instant");
+        if (!curtain) return scroll("smooth");
+        if (curtainBusy) return;
         curtainBusy = true;
-
         const inner = curtain.querySelector(".curtain-inner");
-        gsap.timeline({
-            onComplete: () => {
-                gsap.set(curtain, { autoAlpha: 0 });
-                curtainBusy = false;
-            }
-        })
+        gsap.timeline({ onComplete: () => { gsap.set(curtain, { autoAlpha: 0 }); curtainBusy = false; } })
             .set(curtain, { autoAlpha: 1, yPercent: -100 })
             .set(inner, { autoAlpha: 0, y: 24 })
             .to(curtain, { yPercent: 0, duration: 0.6, ease: "power3.inOut" })
             .to(inner, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, "-=0.15")
-            .add(jump)
+            .add(() => scroll("instant"))
             .to(curtain, { yPercent: -100, duration: 0.7, ease: "power3.inOut" }, "+=0.7");
     }
 
-    const links = document.querySelectorAll(".jump-link");
-    const isMobileMenuMode = () => menuToggle && window.getComputedStyle(menuToggle).display !== "none";
-
-    function clearFloatingNames() {
-        document.querySelectorAll(".floating-name").forEach((node) => node.remove());
+    // Phone menu: open/close.
+    function setMenuOpen(open) {
+        if (!navContainer || !menuToggle) return;
+        navContainer.classList.toggle("menu-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
     }
+    menuToggle?.addEventListener("click", () => setMenuOpen(!navContainer.classList.contains("menu-open")));
 
-    function applyResponsiveJumpLinkState() {
-        if (mobileQuery.matches) {
-            // Remove any inline animation styles from desktop to avoid color/scale bleed on mobile.
-            gsap.set(links, { clearProps: "backgroundColor,scale,transform" });
-            clearFloatingNames();
-        } else {
-            // Restore predictable desktop base styles after resizing back up.
-            gsap.set(links, { clearProps: "backgroundColor,scale,transform" });
-        }
-    }
-
-    applyResponsiveJumpLinkState();
-
-    const onMediaChange = () => {
-        applyResponsiveJumpLinkState();
-    };
-
-    mobileQuery.addEventListener("change", onMediaChange);
-    hoverQuery.addEventListener("change", onMediaChange);
-
-    if (menuToggle && navContainer) {
-        menuToggle.addEventListener("click", () => {
-            const isOpen = navContainer.classList.toggle("menu-open");
-            menuToggle.setAttribute("aria-expanded", String(isOpen));
-        });
-    }
-
+    // Floating name: player name pops up over hovered jersey number.
+    const clearFloatingNames = () => document.querySelectorAll(".floating-name").forEach((n) => n.remove());
     function showFloatingName(link) {
-        const name = link.getAttribute("data-name");
-        if (!name) {
-            return;
-        }
-
+        const name = link.dataset.name;
+        if (!name) return;
         clearFloatingNames();
-
         const rect = link.getBoundingClientRect();
-        const floater = document.createElement("div");
-        floater.className = "floating-name";
-        floater.innerText = name;
+        const top = rect.top + window.scrollY;
+        const floater = Object.assign(document.createElement("div"), { className: "floating-name", innerText: name });
         document.body.appendChild(floater);
-
-        const startY = rect.top + window.scrollY;
-        const startX = rect.left + (rect.width / 2);
-
-        gsap.set(floater, { left: startX, top: startY, xPercent: -50, opacity: 0, scale: 0.5 });
-
-        const nameTl = gsap.timeline({
-            onComplete: () => {
-                floater.remove();
-            }
-        });
-
-        nameTl.to(floater, { top: startY - 48, opacity: 1, scale: 1.08, duration: 1.0, ease: "power1.out" });
-        nameTl.to(floater, { x: 9, duration: 0.16, ease: "sine.inOut", repeat: 1, yoyo: true }, "-=0.68");
-        nameTl.to(floater, { opacity: 0, top: startY - 62, duration: 0.38, delay: 0.1, ease: "power1.in" });
+        gsap.set(floater, { left: rect.left + rect.width / 2, top, xPercent: -50, opacity: 0, scale: 0.5 });
+        gsap.timeline({ onComplete: () => floater.remove() })
+            .to(floater, { top: top - 48, opacity: 1, scale: 1.08, duration: 1.0, ease: "power1.out" })
+            .to(floater, { x: 9, duration: 0.16, ease: "sine.inOut", repeat: 1, yoyo: true }, "-=0.68")
+            .to(floater, { opacity: 0, top: top - 62, duration: 0.38, delay: 0.1, ease: "power1.in" });
     }
 
-    links.forEach(link => {
-        link.addEventListener("mouseenter", () => {
-            if (mobileQuery.matches || !hoverQuery.matches || !introAnimationComplete) {
-                return;
-            }
+    // Screen size change: wipe leftover intro/hover styles from jersey numbers.
+    function resetLinkStyles() {
+        gsap.set(links, { clearProps: "backgroundColor,scale,transform" });
+        if (mobileQuery.matches) clearFloatingNames();
+    }
+    resetLinkStyles();
+    mobileQuery.addEventListener("change", resetLinkStyles);
+    hoverQuery.addEventListener("change", resetLinkStyles);
 
+    // Jersey numbers: hover = grow + show name; click = close menu, curtain jump to player.
+    links.forEach((link) => {
+        link.addEventListener("mouseenter", () => {
+            if (!canHover() || !introDone) return;
             gsap.to(link, { scale: 1.07, duration: 0.18, ease: "power2.out", overwrite: true });
             showFloatingName(link);
         });
-
         link.addEventListener("mouseleave", () => {
-            if (mobileQuery.matches || !hoverQuery.matches) {
-                return;
-            }
-
+            if (!canHover()) return;
             gsap.to(link, { scale: 1, duration: 0.2, ease: "power2.out", overwrite: true });
         });
-
-        link.addEventListener("click", function(e) {
+        link.addEventListener("click", (e) => {
             e.preventDefault();
-            const targetId = this.getAttribute("href");
-            const target = document.querySelector(targetId);
-            if (!target) {
-                return;
-            }
-
-            const scrollToTarget = (behavior) => {
-                if (isMobileMenuMode()) {
-                    const navHeight = stickyNav ? stickyNav.offsetHeight : 0;
-                    const targetTop = target.getBoundingClientRect().top + window.scrollY;
-                    const scrollTop = Math.max(targetTop - navHeight - 8, 0);
-                    window.scrollTo({ top: scrollTop, behavior });
-                } else {
-                    target.scrollIntoView({ behavior, block: "start" });
-                }
-            };
-
-            // The menu closes while the curtain comes down, so the jump lands on the final layout.
-            if (isMobileMenuMode() && navContainer && menuToggle) {
-                navContainer.classList.remove("menu-open");
-                menuToggle.setAttribute("aria-expanded", "false");
-            }
-            coverJump(() => scrollToTarget("instant"), () => scrollToTarget("smooth"));
+            const target = document.querySelector(link.getAttribute("href"));
+            if (!target) return;
+            // Phone: land just under sticky header. Desktop: CSS scroll-margin handles it.
+            const menuMode = isMenuMode();
+            setMenuOpen(false);
+            coverJump((behavior) => {
+                if (!menuMode) return target.scrollIntoView({ behavior, block: "start" });
+                const top = target.getBoundingClientRect().top + window.scrollY - (nav?.offsetHeight || 0) - 8;
+                window.scrollTo({ top: Math.max(top, 0), behavior });
+            });
         });
     });
-    const btt = document.getElementById("backToTop");
 
-    if (!btt) {
-        return;
+    // Back to Top: show after 500px scrolled; click = curtain jump to top.
+    if (backToTop) {
+        let shown = false;
+        const update = () => {
+            const show = window.scrollY > 500;
+            if (show !== shown) gsap.to(backToTop, { autoAlpha: (shown = show) ? 1 : 0, duration: 0.3 });
+        };
+        window.addEventListener("scroll", update, { passive: true });
+        update();
+        backToTop.addEventListener("click", () => coverJump((behavior) => window.scrollTo({ top: 0, behavior })));
     }
-
-    // Back to Top Logic
-    window.addEventListener("scroll", () => {
-        if (window.scrollY > 500) {
-            gsap.to(btt, { autoAlpha: 1, duration: 0.3 });
-        } else {
-            gsap.to(btt, { autoAlpha: 0, duration: 0.3 });
-        }
-    });
-
-    btt.addEventListener("click", () => {
-        coverJump(() => window.scrollTo({ top: 0, behavior: "instant" }), () => window.scrollTo({ top: 0, behavior: "smooth" }));
-    });
 });

@@ -30,7 +30,7 @@ Editors need a free GitHub account that has been invited to this repo as a colla
 | `src/assets/` | CSS, JS, images (uploaded photos land in `src/assets/images/`) |
 | `src/admin/config.yml` | CMS fields and labels |
 
-Profiles are listed alphabetically by last name; the "Find Player" menu and printable sheet go by jersey number.
+Profiles and the "Find Player" menu go by class year, then jersey number (guest players last); the printable sheet goes by jersey number.
 
 ## Local development
 

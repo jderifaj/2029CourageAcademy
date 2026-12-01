@@ -1,7 +1,38 @@
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import Image from "@11ty/eleventy-img";
+
+// Photo copies: AVIF + WebP at 160 (print sheet), 480 and 960 (profile); never bigger than the upload.
+const PHOTO_OPTIONS = {
+  widths: [160, 480, 960],
+  formats: ["avif", "webp"],
+  outputDir: "_site/assets/images/players/",
+  urlPath: "/assets/images/players/",
+  sharpAvifOptions: { quality: 55 },
+  sharpWebpOptions: { quality: 80 },
+};
+
+// Small helpers: text from any value, photo path on disk, safe attribute text.
+const str = (s) => String(s ?? "").trim();
+const photoFile = (photo) => path.join("src", str(photo).replace(/^\/+/, ""));
+const escapeAttr = (s) => str(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const list = (players) => Object.values(players || {});
+const guestsLast = (a, b) => Number(!!a.guest) - Number(!!b.guest);
 
 export default function (eleventyConfig) {
-  // Compile Tailwind after each build (and on every --serve rebuild) into _site/assets/css/tailwind.css.
+  // Before build: make photo copies for every player that has a photo.
+  eleventyConfig.on("eleventy.before", async () => {
+    const dir = "src/_data/players";
+    const photos = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).photo)
+      .filter((p) => p && fs.existsSync(photoFile(p)));
+    await Promise.all(photos.map((p) => Image(photoFile(p), PHOTO_OPTIONS)));
+  });
+
+  // After build: compile Tailwind into _site/assets/css/tailwind.css.
   eleventyConfig.on("eleventy.after", () => {
     execFileSync(
       "npx",
@@ -10,78 +41,78 @@ export default function (eleventyConfig) {
     );
   });
 
-  // Copied as-is, never processed as templates.
+  // Copy as-is: CMS, assets, favicon.
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.addPassthroughCopy("src/admin");
   eleventyConfig.addPassthroughCopy("src/assets");
   eleventyConfig.addPassthroughCopy("src/favicon.ico");
 
-  // Player data files live in src/_data/players/*.json (one per player, edited via Sveltia CMS).
-  const list = (players) => Object.values(players || {});
+  // Photo tag: <picture> with AVIF, WebP fallback. maxWidth caps sizes offered; attrs go on <img>.
+  eleventyConfig.addFilter("picture", (photo, alt, { sizes = "100vw", maxWidth = Infinity, attrs = "", pictureAttrs = "" } = {}) => {
+    const meta = Image.statsSync(photoFile(photo), PHOTO_OPTIONS);
+    const fit = (versions) => {
+      const small = versions.filter((v) => v.width <= maxWidth);
+      return small.length ? small : [versions[0]];
+    };
+    const srcset = (versions) => versions.map((v) => `${v.url} ${v.width}w`).join(", ");
+    const avif = fit(meta.avif);
+    const webp = fit(meta.webp);
+    const largest = webp.at(-1);
+    const extra = (a) => (a ? " " + a : "");
+    return (
+      `<picture${extra(pictureAttrs)}>` +
+      `<source type="image/avif" srcset="${srcset(avif)}" sizes="${sizes}" />` +
+      `<img src="${largest.url}" srcset="${srcset(webp)}" sizes="${sizes}" width="${largest.width}" height="${largest.height}" alt="${escapeAttr(alt)}"${extra(attrs)} />` +
+      `</picture>`
+    );
+  });
 
-  // Profiles are listed alphabetically by last name.
-  // Guest players always come after the regular roster.
-  const guestsLast = (a, b) => Number(!!a.guest) - Number(!!b.guest);
-
-  eleventyConfig.addFilter("byLastName", (players) =>
-    list(players).sort(
-      (a, b) =>
-        guestsLast(a, b) ||
-        a.lastName.localeCompare(b.lastName) ||
-        a.firstName.localeCompare(b.firstName)
-    )
-  );
-
-  // The "Find Player" menu and the printable sheet go in jersey order.
+  // Roster in jersey order, guests last (Find Player menu, profiles, print sheet).
   eleventyConfig.addFilter("byJersey", (players) =>
     list(players).sort((a, b) => guestsLast(a, b) || Number(a.jersey) - Number(b.jersey))
   );
 
-  // Group a jersey-sorted roster into [{ year, players }] for the "Find Player" menu.
-  // Guest players get their own "Guest" group at the end.
+  // Split jersey-sorted roster into [{ year, players }] by class year; guests get a "Guest" group at the end.
   eleventyConfig.addFilter("byClassYear", (players) => {
     const groups = new Map();
-    for (const p of players) {
-      if (p.guest) continue;
-      if (!groups.has(p.classYear)) groups.set(p.classYear, []);
-      groups.get(p.classYear).push(p);
+    for (const p of players.filter((p) => !p.guest)) {
+      groups.set(p.classYear, [...(groups.get(p.classYear) || []), p]);
     }
     const years = [...groups].sort(([a], [b]) => a - b).map(([year, players]) => ({ year, players }));
     const guests = players.filter((p) => p.guest);
     return guests.length ? [...years, { year: "Guest", players: guests }] : years;
   });
 
-  // Social links accept a full URL or just a handle ("@name" or "name").
+  // Social link: full URL, bare domain URL, or just a handle ("@name" / "name").
   const socialBase = { instagram: "https://www.instagram.com/", x: "https://x.com/" };
   eleventyConfig.addFilter("socialUrl", (value, network) => {
-    const v = String(value || "").trim();
+    const v = str(value);
     if (!v) return "";
     if (/^https?:\/\//i.test(v)) return v;
     if (/^(www\.)?(instagram\.com|x\.com|twitter\.com)\//i.test(v)) return "https://" + v;
     return socialBase[network] + v.replace(/^@/, "").replace(/\/+$/, "");
   });
 
-  // 10-digit US numbers display as (919) 555-1234; anything else is shown as typed.
+  // Phone: 10-digit US number shows as (919) 555-1234; anything else as typed. telHref makes the tel: link.
   eleventyConfig.addFilter("phoneFormat", (s) => {
-    const d = String(s || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-    return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(s || "");
+    const d = str(s).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : str(s);
   });
+  eleventyConfig.addFilter("telHref", (s) => "tel:" + str(s).replace(/[^\d+]/g, ""));
 
-  // Mobile name size: widest name ("First Last") in ems, estimated at ~0.64em per character
-  // (Inter Black italic, uppercase). Used so every name fits on one line on phones.
+  // Name fit: widest "First Last" in ems (~0.64em per letter) so every name fits one line on phones.
   eleventyConfig.addFilter("nameEms", (players) =>
     Math.max(...list(players).map((p) => `${p.firstName} ${p.lastName}`.length)) * 0.64
   );
 
-  eleventyConfig.addFilter("telHref", (s) => "tel:" + String(s || "").replace(/[^\d+]/g, ""));
-
-  // Font sizes scale down for long text so it fits its box.
+  // Text size: shrink long position/major text so it fits its box.
   eleventyConfig.addFilter("positionSize", (s = "") =>
-    // One step smaller on narrow phones so the box never overflows next to the jersey number.
     s.length <= 16 ? "text-2xl sm:text-3xl" : s.length <= 22 ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"
   );
   eleventyConfig.addFilter("majorSize", (s = "") => (s.length <= 17 ? "text-xs" : "text-[8px]"));
-  eleventyConfig.addFilter("isNA", (s) => /^n\/?a$/i.test(String(s || "").trim()));
+
+  // N/A check: "N/A" or "NA", any case.
+  eleventyConfig.addFilter("isNA", (s) => /^n\/?a$/i.test(str(s)));
 
   return {
     dir: { input: "src", output: "_site" },

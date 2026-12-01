@@ -215,7 +215,7 @@ permalink: /player-sheets.html
         {%- for p in players | byJersey %}
         <div class="player-card{% if p.committed %} committed{% endif %}">
           {%- if p.photo %}
-          <img class="player-photo" src="{{ p.photo }}" alt="{{ p.firstName }} {{ p.lastName }}" />
+          {{ p.photo | picture(p.firstName + " " + p.lastName, { sizes: "50px", maxWidth: 160, pictureAttrs: 'style="display: contents"', attrs: 'class="player-photo"' }) | safe }}
           {%- else %}
           <div class="player-photo" aria-hidden="true"></div>
           {%- endif %}
