@@ -28,8 +28,12 @@ permalink: /index.html
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://u16courageacademy.netlify.app/assets/images/og-image.jpg?v=2" />
     <title>{{ site.title }} | {{ site.subtitle }} Roster</title>
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" />
     <link rel="stylesheet" href="/assets/css/styles.css" />
+    {#- Tailwind is compiled at build time (see eleventy.config.js) and must load after styles.css. #}
+    <link rel="stylesheet" href="/assets/css/tailwind.css" />
   </head>
   <body class="antialiased">
     <div id="backToTop" aria-label="Scroll to top">
@@ -42,7 +46,7 @@ permalink: /index.html
       <div class="curtain-sash"></div>
       <div class="curtain-ghost">29</div>
       <div class="curtain-inner">
-        <img class="curtain-crest" src="/assets/images/courage.png" alt="" />
+        <img class="curtain-crest" src="/assets/images/courage-680.webp" width="680" height="680" alt="" decoding="async" fetchpriority="low" />
         <div class="curtain-content">
           <p class="curtain-eyebrow">NC Courage Academy · ECNL</p>
           <p class="curtain-year">20<span>29</span></p>
@@ -59,7 +63,7 @@ permalink: /index.html
     <nav class="bg-courage-navy text-white px-4 py-3 min-[1026px]:p-6 sticky top-0 z-50 shadow-xl border-b border-courage-blue/20">
       <div class="max-w-7xl mx-auto grid grid-cols-1 min-[1026px]:grid-cols-3 items-center gap-6">
         <div class="flex items-center gap-3 min-[1026px]:gap-4 justify-center min-[1026px]:justify-start">
-          <img src="/assets/images/courage.png" alt="NC Courage logo" class="w-10 min-[1026px]:w-24 object-contain shrink-0" />
+          <img src="/assets/images/courage-192.webp" width="192" height="192" alt="NC Courage logo" class="w-10 min-[1026px]:w-24 object-contain shrink-0" />
           <div>
             <h1 class="font-black italic uppercase tracking-tighter text-xl min-[1026px]:text-2xl leading-none">{{ site.title }}</h1>
             <p class="text-[10px] uppercase tracking-widest text-courage-blue font-bold mt-1">{{ site.subtitle }}</p>
@@ -127,6 +131,8 @@ permalink: /index.html
       </div>
     </div>
 
+    {#- main.js shows sections in the Player Menu's order, so this player is on screen first: load that photo right away. #}
+    {%- set firstUp = (players | byJersey | byClassYear)[0].players[0] %}
     <main style="--name-ems: {{ players | nameEms }}">
       {%- for p in players | byLastName %}
       {%- set fullName = p.firstName + " " + p.lastName %}
@@ -145,7 +151,7 @@ permalink: /index.html
             <div class="lg:sticky lg:top-32">
               <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100 shadow-2xl border-4 border-slate-50">
                 {%- if p.photo %}
-                <img src="{{ p.photo }}" alt="{{ fullName }}" class="w-full h-full object-cover" loading="lazy" />
+                <img src="{{ p.photo }}" alt="{{ fullName }}" class="w-full h-full object-cover" {% if p.jersey == firstUp.jersey %}fetchpriority="high"{% else %}loading="lazy"{% endif %} />
                 {%- endif %}
                 {%- if p.committed %}
                 <div class="absolute top-4 right-4 bg-courage-navy text-courage-blue px-4 py-2 font-black italic uppercase text-sm rounded-lg shadow-lg">Committed</div>

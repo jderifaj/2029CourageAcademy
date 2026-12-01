@@ -1,4 +1,15 @@
+import { execFileSync } from "node:child_process";
+
 export default function (eleventyConfig) {
+  // Compile Tailwind after each build (and on every --serve rebuild) into _site/assets/css/tailwind.css.
+  eleventyConfig.on("eleventy.after", () => {
+    execFileSync(
+      "npx",
+      ["tailwindcss", "-c", "tailwind.config.cjs", "-i", "tailwind.input.css", "-o", "_site/assets/css/tailwind.css", "--minify"],
+      { stdio: ["ignore", "ignore", "inherit"] }
+    );
+  });
+
   // Copied as-is, never processed as templates.
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.addPassthroughCopy("src/admin");
