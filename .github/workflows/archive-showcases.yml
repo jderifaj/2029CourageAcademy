@@ -1,0 +1,40 @@
+# Team site (team-site branch): every night, move showcases that have ended from
+# "Upcoming Showcases" to the read-only "Past Showcases" in Sveltia CMS. The commit
+# also redeploys u16courageacademy.netlify.app so the header carousel drops them.
+# Lives on main because GitHub only runs scheduled workflows from the default branch.
+name: Archive past showcases (team site)
+
+on:
+  schedule:
+    - cron: "15 5 * * *" # 12:15 AM Eastern (1:15 AM during daylight time)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-showcases
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: team-site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Move ended showcases to Past Showcases
+        run: node scripts/archive-showcases.mjs
+      - name: Commit and push if anything moved
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to archive."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Archive past showcases"
+          git push origin HEAD:team-site
