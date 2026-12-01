@@ -184,7 +184,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // Drop a navy curtain, jump to the top behind it, then lift it.
+    const curtain = document.getElementById("topCurtain");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let curtainBusy = false;
+
     btt.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (!curtain || reduceMotion.matches) {
+            window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "instant" : "smooth" });
+            return;
+        }
+        if (curtainBusy) {
+            return;
+        }
+        curtainBusy = true;
+
+        const inner = curtain.querySelector(".curtain-inner");
+        gsap.timeline({
+            onComplete: () => {
+                gsap.set(curtain, { autoAlpha: 0 });
+                curtainBusy = false;
+            }
+        })
+            .set(curtain, { autoAlpha: 1, yPercent: -100 })
+            .set(inner, { autoAlpha: 0, y: 24 })
+            .to(curtain, { yPercent: 0, duration: 0.6, ease: "power3.inOut" })
+            .to(inner, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, "-=0.15")
+            .add(() => window.scrollTo({ top: 0, behavior: "instant" }))
+            .to(curtain, { yPercent: -100, duration: 0.7, ease: "power3.inOut" }, "+=0.7");
     });
 });
