@@ -195,6 +195,16 @@ permalink: /player-sheets.html
         overflow-wrap: break-word;
       }
 
+      .class-year {
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        vertical-align: middle;
+        margin-left: 2px;
+      }
+
       .guest-tag {
         font-size: 9px;
         font-style: normal;
@@ -259,7 +269,7 @@ permalink: /player-sheets.html
           <div class="player-photo" aria-hidden="true"></div>
           {%- endif %}
           <div class="player-info">
-            <span class="player-number">#{{ p.jersey }}{% if p.guest %} <span class="guest-tag">Guest</span>{% endif %}</span>
+            <span class="player-number">#{{ p.jersey }}{% if p.classYear %} <span class="class-year">{{ p.classYear }}</span>{% endif %}{% if p.guest %} <span class="guest-tag">Guest</span>{% endif %}</span>
             <span class="player-name">{{ p.firstName }} {{ p.lastName }}</span>
           </div>
         </div>
