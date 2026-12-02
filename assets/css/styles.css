@@ -22,6 +22,16 @@ body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; b
 }
 .btn-highlight:hover { background-color: var(--courage-red-hover); }
 
+/* Instagram button: a muted take on the Instagram gradient (same as the team page).
+   background-origin: border-box stops the gradient repeating into the transparent border (no edge slivers). */
+.btn-instagram {
+    background: linear-gradient(45deg, #edc188 0%, #e79a72 24%, #d27495 52%, #a07bc4 78%, #7c8fd4 100%) border-box;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    box-shadow: 0 4px 12px -8px rgba(160, 80, 140, 0.35);
+}
+.btn-instagram:hover { filter: brightness(1.04); transform: translateY(-1px); }
+
 .check-bullet {
     position: relative;
     padding-left: 1.6rem;
@@ -108,5 +118,6 @@ body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; b
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     #backToTop:hover { transform: none; }
-    #backToTop, .btn-highlight { transition: none; }
+    #backToTop, .btn-highlight, .btn-instagram { transition: none; }
+    .btn-instagram:hover { transform: none; }
 }
