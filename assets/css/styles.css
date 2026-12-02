@@ -15,6 +15,7 @@ body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; b
 .text-courage-navy { color: var(--courage-navy); }
 .text-courage-red { color: var(--courage-red); }
 .text-courage-blue { color: var(--courage-blue); }
+.hover\:text-courage-red:hover { color: var(--courage-red); }
 
 .btn-highlight {
     background-color: var(--courage-red);
