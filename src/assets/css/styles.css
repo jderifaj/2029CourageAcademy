@@ -194,19 +194,25 @@ section[id^="player-"] {
 
     .menu-coach a { color: var(--courage-navy); text-decoration: none; }
 
+    /* Printable Roster card: same white card as the coach card, with icon, label and arrow. */
     .menu-sheet-btn {
-        display: block;
-        padding: 12px;
-        text-align: center;
-        background: var(--courage-navy);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 900;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--courage-navy);
         text-decoration: none;
     }
+
+    .menu-sheet-icon { width: 26px; height: 26px; flex: none; color: var(--courage-blue); }
+    .menu-sheet-label { display: block; font-size: 10px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: var(--courage-blue); }
+    .menu-sheet-sub { display: block; font-weight: 700; }
+    .menu-sheet-arrow { margin-left: auto; font-weight: 900; color: var(--courage-blue); }
 
     .master-roster-nav {
         display: none;
@@ -494,3 +500,8 @@ section[id^="player-"] {
         padding-right: 0.08em;
     }
 }
+
+/* Header Printable Roster card: small lift on hover, like the other interactive cards. */
+.roster-card { transition: background-color 0.2s, transform 0.2s; }
+.roster-card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .roster-card:hover { transform: none; } }
