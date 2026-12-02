@@ -182,18 +182,6 @@ section[id^="player-"] {
         margin-top: 8px;
     }
 
-    .menu-coach {
-        padding: 12px 14px;
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 13px;
-        line-height: 1.5;
-        color: #475569;
-    }
-
-    .menu-coach a { color: var(--courage-navy); text-decoration: none; }
-
     /* Printable Roster card: same white card as the coach card, with icon, label and arrow. */
     .menu-sheet-btn {
         display: flex;
@@ -359,12 +347,15 @@ section[id^="player-"] {
     }
 }
 
-/* Instagram button: the real Instagram gradient so it reads as a live link. */
+/* Instagram button: a muted take on the Instagram gradient so it reads as a live link without shouting.
+   background-origin: border-box stops the gradient repeating into the transparent border (no edge slivers). */
 .btn-instagram {
-    background: linear-gradient(45deg, #f4cf7e 0%, #ef9a5c 22%, #d9578f 50%, #a35cc6 75%, #6d7bd8 100%);
-    box-shadow: 0 4px 12px -6px rgba(214, 41, 118, 0.35);
+    background: linear-gradient(45deg, #edc188 0%, #e79a72 24%, #d27495 52%, #a07bc4 78%, #7c8fd4 100%) border-box;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    box-shadow: 0 4px 12px -8px rgba(160, 80, 140, 0.35);
 }
-.btn-instagram:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn-instagram:hover { filter: brightness(1.04); transform: translateY(-1px); }
 
 /* Back to Top curtain (same look as the share image, design/og.html). */
 #topCurtain {
@@ -501,7 +492,33 @@ section[id^="player-"] {
     }
 }
 
-/* Header Printable Roster card: small lift on hover, like the other interactive cards. */
-.roster-card { transition: background-color 0.2s, transform 0.2s; }
-.roster-card:hover { transform: translateY(-2px); }
-@media (prefers-reduced-motion: reduce) { .roster-card:hover { transform: none; } }
+/* Header separators ("soft fades"): a short Courage-blue line that fades out at both ends.
+   Beside the brand it's vertical; on phones, where the events drop under the brand, it's horizontal. */
+.fade-sep { position: relative; }
+.fade-sep::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(0, 163, 224, 0.6), transparent);
+    left: 0;
+    top: 8%;
+    bottom: 8%;
+    width: 1px;
+}
+@media (min-width: 768px) {
+    .fade-sep { padding-left: 20px; }
+}
+@media (min-width: 1536px) {
+    .fade-sep { padding-left: 30px; }
+}
+@media (max-width: 767px) {
+    .fade-sep { padding-top: 12px; }
+    .fade-sep::before {
+        top: 0;
+        bottom: auto;
+        right: 0;
+        width: auto;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(0, 163, 224, 0.6), transparent);
+    }
+}
