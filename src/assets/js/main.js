@@ -1,3 +1,10 @@
+// Spam-safe emails: addresses ship reversed + base64 in data-email; build the mailto link here.
+document.querySelectorAll("a[data-email]").forEach((a) => {
+    const email = atob(a.dataset.email).split("").reverse().join("");
+    a.href = "mailto:" + email;
+    a.textContent = email;
+});
+
 document.addEventListener("DOMContentLoaded", () => {
     // Page parts and screen checks.
     const nav = document.querySelector("nav");

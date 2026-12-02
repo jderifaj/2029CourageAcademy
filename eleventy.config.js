@@ -194,6 +194,16 @@ export default function (eleventyConfig) {
   });
   eleventyConfig.addFilter("telHref", (s) => "tel:" + str(s).replace(/[^\d+]/g, ""));
 
+  // Email: spam-safe mailto link. The address is stored reversed + base64 in data-email; main.js
+  // decodes it in the browser and sets href/text. Without JS it shows "name [at] domain".
+  eleventyConfig.addFilter("emailLink", (email, cls = "") => {
+    const e = str(email);
+    if (!e) return "";
+    const enc = Buffer.from([...e].reverse().join("")).toString("base64");
+    const shown = escapeAttr(e).replace("@", " [at] ").replace(/\./g, " [dot] ");
+    return `<a data-email="${enc}" class="js-email ${escapeAttr(cls)}">${shown}</a>`;
+  });
+
   // Name fit: widest "First Last" in ems (~0.64em per letter) so every name fits one line on phones.
   eleventyConfig.addFilter("nameEms", (players) =>
     Math.max(...list(players).map((p) => `${p.firstName} ${p.lastName}`.length)) * 0.64

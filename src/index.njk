@@ -77,7 +77,7 @@ permalink: /index.html
               <span class="text-courage-blue uppercase tracking-wider font-black text-[9px] sm:text-[10px]">Head Coach</span>
               <span class="font-bold text-white">{{ site.coachName }}</span>
               {%- if site.coachEmail %}
-              <a href="mailto:{{ site.coachEmail }}" class="text-courage-blue hover:text-white transition">{{ site.coachEmail }}</a>
+              {{ site.coachEmail | emailLink("text-courage-blue hover:text-white transition") | safe }}
               {%- endif %}
               {%- if site.coachPhone %}
               <a href="{{ site.coachPhone | telHref }}" class="text-courage-blue hover:text-white transition whitespace-nowrap">{{ site.coachPhone | phoneFormat }}</a>
@@ -240,7 +240,7 @@ permalink: /index.html
               </div>
               {%- endif %}
               <div class="mt-6 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-600 space-y-2">
-                <p><span class="font-bold text-slate-900">Email:</span> {% if p.email %}{{ p.email }}{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
+                <p><span class="font-bold text-slate-900">Email:</span> {% if p.email %}{{ p.email | emailLink("hover:text-courage-red") | safe }}{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
                 <p><span class="font-bold text-slate-900">Phone:</span> {% if p.phone %}<a href="{{ p.phone | telHref }}" class="whitespace-nowrap hover:text-courage-red">{{ p.phone | phoneFormat }}</a>{% else %}<span class="text-slate-400 italic">TBD</span>{% endif %}</p>
                 {%- if p.parents %}<p><span class="font-bold text-slate-900">Parents:</span> {{ p.parents }}</p>{% endif %}
               </div>
