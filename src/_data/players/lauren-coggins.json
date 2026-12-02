@@ -1,12 +1,12 @@
 {
   "firstName": "Lauren",
   "lastName": "Coggins",
-  "position": "Winger / Defender",
-  "jersey": 84,
+  "position": "Outside Back / Winger",
+  "jersey": 6,
   "photo": "",
-  "highSchool": "Clover Garden School",
+  "highSchool": "Western Alamance High School",
   "classYear": 2029,
-  "gpa": "",
+  "gpa": "3.7",
   "height": "5' 6\"",
   "testLabel": "ACT/SAT",
   "testScore": "",
@@ -15,11 +15,12 @@
   "honors": [
     "NC Courage Academy 2011",
     "NC ODP Interregional Selection (Orlando, FL)",
-    "2025 NC ODP Regional ID Camp"
+    "2025 NC ODP Regional ID Camp",
+    "R.E.A.C.H. Wounded Veterans Program Volunteer"
   ],
-  "email": "",
-  "phone": "336-343-8725",
-  "parents": "",
+  "email": "cogginslaurent@gmail.com",
+  "phone": "336-260-3649",
+  "parents": "Kelly Coggins, Tanya Coggins",
   "highlightUrl": "",
   "instagram": "lauren_coggins",
   "x": "",
