@@ -39,28 +39,43 @@ permalink: /player-sheets.html
         padding: 0.45in 0.5in;
       }
 
+      /* Toolbar above the sheet (not printed): Close on the left, Print on the right, with room above the white page. */
       .no-print {
         max-width: 8.5in;
-        margin: 0.5in auto 0;
+        margin: 0.5in auto 0.4in;
         display: flex;
-        justify-content: center;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
       }
 
-      .no-print button {
+      .no-print .tool {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         font: inherit;
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
         font-size: 12px;
+        line-height: 1;
         border-radius: 999px;
-        background: var(--courage-navy);
-        color: #fff;
         cursor: pointer;
-        border: none;
-        padding: 0.6rem 1.6rem;
+        text-decoration: none;
+        padding: 0.65rem 1.4rem;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s;
       }
+      .no-print .tool svg { width: 18px; height: 18px; flex-shrink: 0; }
 
-      .no-print button:hover { background: var(--courage-red); }
+      .no-print .tool-print { background: var(--courage-navy); color: #fff; border: 2px solid var(--courage-navy); }
+      .no-print .tool-print svg { color: var(--courage-blue); }
+      .no-print .tool-print:hover { background: var(--courage-red); border-color: var(--courage-red); }
+      .no-print .tool-print:hover svg { color: #fff; }
+
+      .no-print .tool-close { background: transparent; color: var(--courage-navy); border: 2px solid rgba(0, 45, 86, 0.25); }
+      .no-print .tool-close:hover { border-color: var(--courage-navy); }
+
+      .no-print .tool:focus-visible { outline: 3px solid var(--courage-blue); outline-offset: 2px; }
 
       header.sheet-header {
         display: flex;
@@ -199,8 +214,23 @@ permalink: /player-sheets.html
   </head>
   <body>
     <div class="no-print">
-      <button type="button" onclick="window.print()">Print</button>
+      {#- Close goes back to the roster page you came from (keeps your scroll spot); opened directly, it goes to the roster. #}
+      <a href="/" class="tool tool-close" id="closeSheet">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        Close
+      </a>
+      <button type="button" class="tool tool-print" onclick="window.print()">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+        Print
+      </button>
     </div>
+    <script>
+      document.getElementById("closeSheet").addEventListener("click", (e) => {
+        let fromRoster = false;
+        try { fromRoster = new URL(document.referrer).origin === location.origin; } catch {}
+        if (fromRoster && history.length > 1) { e.preventDefault(); history.back(); }
+      });
+    </script>
 
     <div class="page">
       <header class="sheet-header">
