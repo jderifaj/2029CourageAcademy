@@ -77,6 +77,15 @@ permalink: /player-sheets.html
 
       .no-print .tool:focus-visible { outline: 3px solid var(--courage-blue); outline-offset: 2px; }
 
+      /* Phones and narrow screens: center the two buttons with side padding instead of pinning them to the edges. */
+      @media screen and (max-width: 8.5in) {
+        .no-print {
+          justify-content: center;
+          margin: 1.25rem auto 1rem;
+          padding: 0 1rem;
+        }
+      }
+
       header.sheet-header {
         display: flex;
         align-items: center;
