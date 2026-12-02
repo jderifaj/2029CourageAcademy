@@ -67,8 +67,9 @@ permalink: /index.html
           roster to the right, each set off by a short blue line that fades out at both ends (.fade-sep).
           Phones: events drop under the brand with a horizontal fade line. The roster link is desktop only
           (below 1280px it's at the bottom of the Player Menu). #}
-      <div class="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center gap-x-5 gap-y-3 2xl:gap-x-8">
-        <div class="flex items-center gap-2.5 sm:gap-3 xl:gap-4 min-w-0 md:mr-auto">
+      {#- Phones: the brand and, under it, the events each sit centered on the screen with their text left-aligned. #}
+      <div class="max-w-7xl mx-auto flex flex-col items-center md:flex-row md:flex-nowrap gap-x-5 gap-y-3 2xl:gap-x-8">
+        <div class="flex items-center gap-2.5 sm:gap-3 xl:gap-4 min-w-0 text-left md:mr-auto">
           <img src="/assets/images/courage-192.webp" width="192" height="192" alt="NC Courage logo" class="w-10 sm:w-12 xl:w-20 object-contain shrink-0" />
           <div class="min-w-0">
             <h1 class="font-black italic uppercase tracking-tighter text-sm sm:text-base xl:text-lg 2xl:text-xl leading-none">{{ site.title }}</h1>
@@ -89,7 +90,7 @@ permalink: /index.html
             The title rolls to the next category when its dates are done (see main.js). Ended events are dropped at build and in the browser. #}
         {%- set eventCats = events | eventCategories %}
         {%- if eventCats.length %}
-        <section class="event-carousel fade-sep relative w-full md:w-[300px] xl:w-[280px] 2xl:w-[300px] min-w-0 shrink-0 self-stretch flex flex-col justify-center" aria-label="Upcoming events" aria-roledescription="carousel">
+        <section class="event-carousel fade-sep relative w-auto max-w-full md:w-[300px] xl:w-[280px] 2xl:w-[300px] min-w-0 shrink-0 md:self-stretch flex flex-col justify-center" aria-label="Upcoming events" aria-roledescription="carousel">
           <div class="flex items-center justify-between gap-3">
             <div class="event-title-wrap min-w-0" aria-live="polite">
               <p class="event-title inline-block text-courage-blue uppercase tracking-wider font-black text-[9px] sm:text-[10px]">{{ eventCats[0].title }}</p>
@@ -131,6 +132,9 @@ permalink: /index.html
         </a>
       </div>
     </nav>
+    {#- Before first paint: decode the header's spam-safe email (the "[at] [dot]" text is wider and would make the header
+        shrink later) and record the header's height (--nav-h) so the phone Player Menu can stick right under it. #}
+    <script>document.querySelectorAll("nav a[data-email]").forEach((a) => { const e = atob(a.dataset.email).split("").reverse().join(""); a.href = "mailto:" + e; a.textContent = e; }); document.documentElement.style.setProperty("--nav-h", document.querySelector("nav").offsetHeight + "px");</script>
 
     <div class="bg-slate-50 border-b border-slate-200 nav-container overflow-hidden">
       <div class="max-w-7xl mx-auto px-4 relative z-10">

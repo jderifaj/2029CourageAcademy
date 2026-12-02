@@ -212,9 +212,15 @@ section[id^="player-"] {
     }
 
 
+    /* Phones/tablets: the Player Menu bar sticks right under the header (--nav-h is the header's height,
+       set before first paint and kept current by main.js). Open, the list scrolls inside the remaining screen. */
     .nav-container {
-        padding: 8px 0 12px;
+        position: sticky;
+        top: var(--nav-h, 0px);
+        z-index: 40;
+        padding: 0;
         overflow: visible;
+        box-shadow: 0 6px 12px -10px rgba(0, 45, 86, 0.35);
     }
 
     .player-menu-toggle {
@@ -223,8 +229,8 @@ section[id^="player-"] {
         align-items: center;
         justify-content: center;
         gap: 10px;
-        margin: 10px 0 14px;
-        padding: 8px 2px 12px;
+        margin: 0;
+        padding: 13px 2px;
         color: var(--courage-navy);
         font-size: 12px;
         font-weight: 900;
@@ -232,7 +238,13 @@ section[id^="player-"] {
         text-transform: uppercase;
         background: transparent;
         border: none;
-        border-bottom: 1px solid #cbd5e1;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease;
+        cursor: pointer;
+    }
+
+    .nav-container.menu-open .player-menu-toggle {
+        border-bottom-color: #cbd5e1;
     }
 
     .menu-icon {
@@ -286,23 +298,34 @@ section[id^="player-"] {
         transition: max-height 0.3s ease, opacity 0.2s ease;
     }
 
+    /* (.nav-container prefix: outranks the Tailwind flex/gap classes on the same element, which load later.) */
+    .nav-container .jump-groups {
+        row-gap: 0;
+        column-gap: 0;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        align-items: stretch;
+    }
+
     .nav-container.menu-open .jump-groups {
-        max-height: 1200px;
+        max-height: calc(100vh - var(--nav-h, 0px) - 48px);
+        max-height: calc(100dvh - var(--nav-h, 0px) - 48px);
         opacity: 1;
         pointer-events: auto;
-        overflow: visible;
-        padding-bottom: 6px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: 12px;
     }
 
     .year-group {
         display: block;
         width: 100%;
-        margin-bottom: 8px;
+        margin: 0;
     }
 
     .group-year-label {
         display: block;
-        margin: 10px 0 6px;
+        margin: 14px 0 2px;
         text-align: left;
     }
 
@@ -313,7 +336,7 @@ section[id^="player-"] {
         width: 100%;
     }
 
-    .jump-link {
+    .nav-container .jump-link {
         width: 100%;
         height: auto;
         padding: 10px 2px;

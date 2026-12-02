@@ -19,6 +19,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const canHover = () => !mobileQuery.matches && hoverQuery.matches;
     const isMenuMode = () => menuToggle && getComputedStyle(menuToggle).display !== "none";
 
+    // Header height as --nav-h: the phone Player Menu sticks right under the header (see styles.css).
+    if (nav) {
+        const setNavH = () => document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+        setNavH();
+        if ("ResizeObserver" in window) new ResizeObserver(setNavH).observe(nav);
+    }
+
     // Intro: draw red box around Find Player, then flash jersey numbers (desktop only).
     let introDone = false;
     const intro = gsap.timeline({ defaults: { ease: "sine.inOut" }, onComplete: () => (introDone = true) });
@@ -113,12 +120,12 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault();
             const target = document.querySelector(link.getAttribute("href"));
             if (!target) return;
-            // Phone: land just under sticky header. Desktop: CSS scroll-margin handles it.
+            // Phone: land just under the sticky header and Player Menu bar. Desktop: CSS scroll-margin handles it.
             const menuMode = isMenuMode();
             setMenuOpen(false);
             coverJump((behavior) => {
                 if (!menuMode) return target.scrollIntoView({ behavior, block: "start" });
-                const top = target.getBoundingClientRect().top + window.scrollY - (nav?.offsetHeight || 0) - 8;
+                const top = target.getBoundingClientRect().top + window.scrollY - (nav?.offsetHeight || 0) - (menuToggle?.offsetHeight || 0) - 8;
                 window.scrollTo({ top: Math.max(top, 0), behavior });
             });
         });
