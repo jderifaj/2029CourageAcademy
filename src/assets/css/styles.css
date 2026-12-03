@@ -121,21 +121,74 @@ section[id^="player-"] {
     }
 }
 
-/* GSAP Floating Name Animation */
-.floating-name {
+/* Find Player hover card: name over the round headshot (same look as the print sheet), small pointer at the
+   bottom. main.js sets left/top over the hovered number and adds .is-visible; it simply fades in and out. */
+.jump-tip {
     position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px 10px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.jump-tip.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.2s ease, visibility 0s;
+}
+
+/* Pointer: a white square turned 45°, half tucked under the card, sharing its border. */
+.jump-tip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    background: white;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    transform: rotate(45deg);
+}
+
+.jump-tip-name {
     color: var(--courage-red);
     font-weight: 900;
     font-size: 14px;
+    line-height: 1.1;
     text-transform: uppercase;
-    pointer-events: none;
     white-space: nowrap;
-    z-index: 9999;
-    background: white;
-    padding: 4px 10px;
-    border-radius: 4px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-    border: 1px solid #eee;
+}
+
+.jump-tip-photo {
+    display: block;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--courage-navy);
+    background: #e2e8f0;
+}
+
+@media (max-width: 1279px) {
+    .jump-tips {
+        display: none;
+    }
 }
 
 /* Updated Back to Top Button */

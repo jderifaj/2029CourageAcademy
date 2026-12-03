@@ -293,6 +293,22 @@ permalink: /index.html
       <p class="text-slate-400 text-sm italic">{{ site.footerText }}</p>
     </footer>
 
+    {#- Find Player hover cards (desktop): name over the round print-sheet headshot, with a small pointer at the bottom.
+        Kept at the end of the page, outside the menu's overflow-hidden box; main.js places one over the hovered number
+        and fades it in. #}
+    <div class="jump-tips" aria-hidden="true">
+      {%- for p in players | byJersey %}
+      <div class="jump-tip" data-jersey="{{ p.jersey }}">
+        <span class="jump-tip-name">{{ p.firstName }} {{ p.lastName }}</span>
+        {%- if p.photo %}
+        {{ p.photo | picture("", { sizes: "64px", maxWidth: 160, pictureAttrs: 'style="display: contents"', attrs: 'class="jump-tip-photo" decoding="async"' }) | safe }}
+        {%- else %}
+        <span class="jump-tip-photo"></span>
+        {%- endif %}
+      </div>
+      {%- endfor %}
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="/assets/js/main.js"></script>
   </body>

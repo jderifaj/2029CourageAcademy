@@ -79,27 +79,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     menuToggle?.addEventListener("click", () => setMenuOpen(!navContainer.classList.contains("menu-open")));
 
-    // Floating name: player name pops up over hovered jersey number.
-    const clearFloatingNames = () => document.querySelectorAll(".floating-name").forEach((n) => n.remove());
-    function showFloatingName(link) {
-        const name = link.dataset.name;
-        if (!name) return;
-        clearFloatingNames();
+    // Hover card: player name over their round headshot, faded in just above the hovered jersey number (CSS does the fade).
+    const tips = new Map([...document.querySelectorAll(".jump-tip")].map((t) => [t.dataset.jersey, t]));
+    const tipFor = (link) => tips.get(link.getAttribute("href").replace("#player-", ""));
+    const hideTips = () => tips.forEach((t) => t.classList.remove("is-visible"));
+    function showTip(link) {
+        const tip = tipFor(link);
+        if (!tip) return;
+        hideTips();
         const rect = link.getBoundingClientRect();
-        const top = rect.top + window.scrollY;
-        const floater = Object.assign(document.createElement("div"), { className: "floating-name", innerText: name });
-        document.body.appendChild(floater);
-        gsap.set(floater, { left: rect.left + rect.width / 2, top, xPercent: -50, opacity: 0, scale: 0.5 });
-        gsap.timeline({ onComplete: () => floater.remove() })
-            .to(floater, { top: top - 48, opacity: 1, scale: 1.08, duration: 1.0, ease: "power1.out" })
-            .to(floater, { x: 9, duration: 0.16, ease: "sine.inOut", repeat: 1, yoyo: true }, "-=0.68")
-            .to(floater, { opacity: 0, top: top - 62, duration: 0.38, delay: 0.1, ease: "power1.in" });
+        tip.style.left = rect.left + window.scrollX + rect.width / 2 + "px";
+        tip.style.top = rect.top + window.scrollY - 10 + "px";
+        tip.classList.add("is-visible");
     }
 
     // Screen size change: wipe leftover intro/hover styles from jersey numbers.
     function resetLinkStyles() {
         gsap.set(links, { clearProps: "backgroundColor,scale,transform" });
-        if (mobileQuery.matches) clearFloatingNames();
+        hideTips();
     }
     resetLinkStyles();
     mobileQuery.addEventListener("change", resetLinkStyles);
@@ -110,14 +107,16 @@ document.addEventListener("DOMContentLoaded", () => {
         link.addEventListener("mouseenter", () => {
             if (!canHover() || !introDone) return;
             gsap.to(link, { scale: 1.07, duration: 0.18, ease: "power2.out", overwrite: true });
-            showFloatingName(link);
+            showTip(link);
         });
         link.addEventListener("mouseleave", () => {
+            tipFor(link)?.classList.remove("is-visible");
             if (!canHover()) return;
             gsap.to(link, { scale: 1, duration: 0.2, ease: "power2.out", overwrite: true });
         });
         link.addEventListener("click", (e) => {
             e.preventDefault();
+            hideTips();
             const target = document.querySelector(link.getAttribute("href"));
             if (!target) return;
             // Phone: land just under the sticky header and Player Menu bar. Desktop: CSS scroll-margin handles it.
