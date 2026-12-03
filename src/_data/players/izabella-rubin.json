@@ -1,0 +1,32 @@
+{
+  "firstName": "Izabella",
+  "lastName": "Rubin",
+  "position": "Defensive Mid",
+  "jersey": 3,
+  "photo": "/assets/images/izabella-rubin.jpg",
+  "highSchool": "Heritage Middle School",
+  "classYear": 2031,
+  "gpa": "",
+  "height": "5' 2\"",
+  "testLabel": "ACT/SAT",
+  "testScore": "",
+  "major": "",
+  "foot": "Right",
+  "honors": [
+    "2022–2026 NC Courage Academy 2011",
+    "2026 USYNT South Regional Mini Camp",
+    "ID2 Girls National Training Camp (Chula Vista, CA)",
+    "2011 US ID Sessions (x3), 2012 US ID Sessions (x2)",
+    "2024, 2025 ECNL Champions League Qualifier",
+    "Compassion Kids Volunteer (3 years), TOPSoccer Buddy (2 years)"
+  ],
+  "email": "Izrubin6@gmail.com",
+  "phone": "919-902-1385",
+  "parents": "Mike Rubin, Becky Rubin",
+  "highlightUrl": "",
+  "instagram": "",
+  "x": "",
+  "guest": true,
+  "committed": false,
+  "committedTo": ""
+}
