@@ -17,7 +17,8 @@ const PHOTO_OPTIONS = {
 const str = (s) => String(s ?? "").trim();
 const photoFile = (photo) => path.join("src", str(photo).replace(/^\/+/, ""));
 const escapeAttr = (s) => str(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-const list = (players) => Object.values(players || {});
+// Players shown on the site: everyone except those switched off with Active in the CMS (missing = active).
+const list = (players) => Object.values(players || {}).filter((p) => p.active !== false);
 const guestsLast = (a, b) => Number(!!a.guest) - Number(!!b.guest);
 
 // College logos for committed players, from ESPN's women's college soccer team list.
@@ -155,7 +156,7 @@ export default function (eleventyConfig) {
     );
   });
 
-  // Roster in jersey order, guests last (Find Player menu, profiles, print sheet).
+  // Active roster in jersey order, guests last (Find Player menu, profiles, print sheet).
   eleventyConfig.addFilter("byJersey", (players) =>
     list(players).sort((a, b) => guestsLast(a, b) || Number(a.jersey) - Number(b.jersey))
   );

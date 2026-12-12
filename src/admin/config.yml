@@ -46,6 +46,7 @@ collections:
         field: lastName
         direction: ascending
     fields:
+      - { name: active, label: Active, widget: boolean, default: true, required: false, hint: "Turn off to hide this player everywhere on the site: profile, Find Player menu and Player Sheet. Their info is kept; turn back on to show them again." }
       - { name: firstName, label: First Name, widget: string }
       - { name: lastName, label: Last Name, widget: string }
       - { name: position, label: Position, widget: string, required: false, hint: "e.g. Winger / Striker" }
