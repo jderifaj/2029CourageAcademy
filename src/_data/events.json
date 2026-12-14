@@ -32,15 +32,14 @@
   },
   "midAtlanticCup": {
     "title": "Upcoming Mid-Atlantic Cup",
-    "upcoming": [
+    "upcoming": [],
+    "past": [
       {
         "name": "Mid-Atlantic Cup Playoffs",
         "start": "2026-12-13",
         "end": "",
         "location": "Bryan Park Truist Soccer Complex 8 Browns Summit, NC"
-      }
-    ],
-    "past": [
+      },
       {
         "name": "Mid-Atlantic Cup Playoffs",
         "start": "2026-12-12",
